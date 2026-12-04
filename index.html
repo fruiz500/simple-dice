@@ -1,0 +1,3252 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Copyright (C) 2026 Francisco Ruiz -->
+<html lang="en" data-theme="neon">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="author" content="Francisco Ruiz" />
+  <meta name="description" content="Simple Dice — A fast, vibrant, cryptographically secure dice roller, shuffler, and deck drawer." />
+
+  <!-- Android / iOS PWA Installability Metadata & 6-Sided Die Favicon -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0d1025" id="meta-theme-color" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Simple Dice" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234f46e5'/%3E%3Crect x='5' y='5' width='54' height='54' rx='12' fill='none' stroke='%23ffffff' stroke-opacity='0.25' stroke-width='2'/%3E%3Ccircle cx='20' cy='20' r='5' fill='%23ffffff'/%3E%3Ccircle cx='44' cy='20' r='5' fill='%23ffffff'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23ffffff'/%3E%3Ccircle cx='20' cy='44' r='5' fill='%23ffffff'/%3E%3Ccircle cx='44' cy='44' r='5' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+
+  <title>Simple Dice — Dice, Shuffler &amp; Deck</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & VIBRANT THEMES
+       ========================================================================= */
+    :root {
+      --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --radius-pill: 9999px;
+
+      /* Joyful Arcade / Tabletop Palette */
+      --coral: #ff5e7e;
+      --amber: #ffb830;
+      --turquoise: #2de2e6;
+      --violet: #8a5cf6;
+      --emerald: #22d39b;
+
+      --grad-accent: linear-gradient(135deg, #2de2e6 0%, #8a5cf6 100%);
+      --grad-btn: linear-gradient(180deg, #ff6b8b 0%, #ff426b 100%);
+      --grad-btn-deck: linear-gradient(180deg, #34e8eb 0%, #14b5c7 100%);
+      --grad-btn-shuffle: linear-gradient(180deg, #9d74ff 0%, #7340f2 100%);
+
+      --bg-base: #0d1025;
+      --bg-radial-1: rgba(138, 92, 246, 0.24);
+      --bg-radial-2: rgba(45, 226, 230, 0.16);
+      --bg-radial-3: rgba(255, 94, 126, 0.16);
+
+      --surface: rgba(22, 27, 58, 0.82);
+      --surface-solid: #171c3d;
+      --surface-elevated: rgba(33, 41, 86, 0.9);
+      --surface-input: rgba(12, 15, 36, 0.8);
+      --border: rgba(255, 255, 255, 0.11);
+      --border-strong: rgba(255, 255, 255, 0.22);
+
+      --text-primary: #f8faff;
+      --text-secondary: #a5b0d6;
+      --text-muted: #7480ac;
+
+      --shadow-card: 0 14px 36px rgba(4, 6, 18, 0.45);
+      --btn-shadow-color: #b81d45;
+      --btn-shadow-deck: #0d7a8a;
+      --btn-shadow-shuffle: #4e22bd;
+      --chip-bg: rgba(255, 255, 255, 0.07);
+      --pad-bg: #080a18;
+      --big-num-grad: linear-gradient(135deg, #ffffff 0%, #2de2e6 48%, #ffb830 100%);
+    }
+
+    /* Sunny Light Theme */
+    [data-theme="light"] {
+      --bg-base: #f4f6ff;
+      --bg-radial-1: rgba(138, 92, 246, 0.16);
+      --bg-radial-2: rgba(45, 226, 230, 0.22);
+      --bg-radial-3: rgba(255, 184, 48, 0.2);
+
+      --surface: rgba(255, 255, 255, 0.88);
+      --surface-solid: #ffffff;
+      --surface-elevated: #eef2ff;
+      --surface-input: #f8faff;
+      --border: rgba(25, 35, 80, 0.12);
+      --border-strong: rgba(25, 35, 80, 0.24);
+
+      --text-primary: #151a38;
+      --text-secondary: #4a5582;
+      --text-muted: #6c77a6;
+
+      --shadow-card: 0 12px 30px rgba(34, 46, 102, 0.1);
+      --chip-bg: rgba(21, 26, 56, 0.06);
+      --pad-bg: #121633;
+      --big-num-grad: linear-gradient(135deg, #ff426b 0%, #7c3aed 52%, #0891b2 100%);
+    }
+
+    /* Arcade Neon Theme */
+    [data-theme="neon"] {
+      --bg-base: #070214;
+      --bg-radial-1: rgba(255, 0, 170, 0.28);
+      --bg-radial-2: rgba(0, 255, 213, 0.22);
+      --bg-radial-3: rgba(138, 43, 226, 0.26);
+
+      --surface: rgba(18, 6, 42, 0.84);
+      --surface-solid: #140730;
+      --surface-elevated: rgba(38, 12, 82, 0.92);
+      --surface-input: rgba(8, 2, 22, 0.88);
+      --border: rgba(0, 255, 213, 0.22);
+      --border-strong: rgba(255, 0, 170, 0.45);
+
+      --text-primary: #ffffff;
+      --text-secondary: #c9b8ff;
+      --text-muted: #937ad6;
+
+      --shadow-card: 0 14px 38px rgba(0, 0, 0, 0.6), 0 0 18px rgba(138, 43, 226, 0.16);
+      --chip-bg: rgba(0, 255, 213, 0.09);
+      --pad-bg: #04010c;
+      --big-num-grad: linear-gradient(135deg, #00ffd5 0%, #ff2ec4 52%, #ffe600 100%);
+    }
+
+    /* =========================================================================
+       RESET & SCROLL-SAFE LAYOUT (Mobile Keyboard Friendly)
+       ========================================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      min-height: 100%;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100dvh;
+      font-family: var(--font-sans);
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      overflow-y: auto;
+      background-image:
+        radial-gradient(circle at 12% 10%, var(--bg-radial-1), transparent 42%),
+        radial-gradient(circle at 88% 18%, var(--bg-radial-2), transparent 40%),
+        radial-gradient(circle at 50% 90%, var(--bg-radial-3), transparent 45%);
+      background-attachment: fixed;
+      /* Keep content clear of the notch / status bar when installed on iOS */
+      padding:
+        max(12px, env(safe-area-inset-top))
+        max(12px, env(safe-area-inset-right))
+        max(36px, env(safe-area-inset-bottom))
+        max(12px, env(safe-area-inset-left));
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    .app-shell {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+      z-index: 1;
+      transition: padding-bottom 0.15s ease;
+    }
+
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 16px;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 16px minimum font-size prevents iOS Safari auto-zoom on focus */
+    input[type="number"],
+    input[type="text"],
+    textarea {
+      font-family: inherit;
+      background: var(--surface-input);
+      color: var(--text-primary);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 16px;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      width: 100%;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: var(--turquoise);
+      box-shadow: 0 0 0 3px rgba(45, 226, 230, 0.22);
+    }
+
+    /* =========================================================================
+       1. SINGLE-LINE HEADER (Fits 320px–375px phones without wrapping)
+       ========================================================================= */
+    .header {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      overflow: hidden;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--grad-accent);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 12px rgba(138, 92, 246, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: clamp(0.95rem, 4vw, 1.25rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @media (max-width: 480px) {
+      .brand-title {
+        display: none;
+      }
+      .brand {
+        flex: 0 0 auto;
+      }
+    }
+
+    @media (max-width: 350px) {
+      .brand {
+        display: none;
+      }
+      .header {
+        justify-content: center;
+      }
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      position: relative;
+      height: 36px;
+      min-width: 36px;
+      padding: 0 8px;
+      border-radius: var(--radius-pill);
+      background: var(--chip-bg);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      transition: all 0.18s ease;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .icon-btn.active {
+      background: rgba(138, 92, 246, 0.22);
+      border-color: rgba(138, 92, 246, 0.55);
+      color: var(--text-primary);
+      box-shadow: 0 0 12px rgba(138, 92, 246, 0.22);
+    }
+
+    .icon-btn .btn-label {
+      display: none;
+      font-size: 0.78rem;
+    }
+
+    @media (min-width: 560px) {
+      .icon-btn {
+        padding: 0 12px;
+      }
+      .icon-btn .btn-label {
+        display: inline;
+      }
+      .icon-btn.help-btn {
+        padding: 0;
+        width: 36px;
+      }
+    }
+
+    .help-btn {
+      width: 36px;
+      padding: 0;
+      font-size: 0.95rem;
+      font-weight: 900;
+      color: var(--turquoise);
+      border-color: rgba(45, 226, 230, 0.35);
+      background: rgba(45, 226, 230, 0.1);
+    }
+
+    /* =========================================================================
+       2. PRESETS & CONTROLS
+       ========================================================================= */
+    .presets-scroll {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .presets-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    @media (min-width: 640px) {
+      .presets-scroll {
+        flex-wrap: wrap;
+        overflow-x: visible;
+      }
+    }
+
+    .preset-pill {
+      padding: 8px 13px;
+      border-radius: var(--radius-pill);
+      font-size: 0.85rem;
+      font-weight: 700;
+      background: var(--chip-bg);
+      border: 1.5px solid var(--border);
+      color: var(--text-secondary);
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .preset-pill:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .preset-pill.active {
+      color: #ffffff;
+      border-color: transparent;
+      background: var(--preset-color, var(--violet));
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.28);
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    @media (min-width: 600px) {
+      .controls-grid {
+        grid-template-columns: 1fr 1.25fr;
+        align-items: end;
+      }
+    }
+
+    .range-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--surface-input);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .seg-btn {
+      padding: 9px 6px;
+      border-radius: 11px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      transition: all 0.18s ease;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .seg-btn.active {
+      background: var(--surface-elevated);
+      color: var(--text-primary);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    /* =========================================================================
+       3. CENTERPIECE RESULT STAGE & 3D PUSH BUTTON
+       ========================================================================= */
+    .stage-card {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      padding: 20px 16px 20px;
+      min-height: 270px;
+      justify-content: space-between;
+    }
+
+    .stage-glow {
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 94, 126, 0.18) 0%, rgba(138, 92, 246, 0.08) 52%, transparent 72%);
+      top: 42%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    .stage-meta {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      z-index: 1;
+    }
+
+    .mode-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .mode-status-pill.random {
+      background: rgba(34, 211, 155, 0.14);
+      color: var(--emerald);
+      border: 1px solid rgba(34, 211, 155, 0.35);
+    }
+
+    .mode-status-pill.seeded {
+      background: rgba(255, 184, 48, 0.16);
+      color: var(--amber);
+      border: 1px solid rgba(255, 184, 48, 0.4);
+    }
+
+    .deck-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mini-btn {
+      padding: 6px 11px;
+      border-radius: var(--radius-pill);
+      background: var(--chip-bg);
+      border: 1px solid var(--border);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .mini-btn:hover {
+      border-color: var(--turquoise);
+      color: var(--turquoise);
+    }
+
+    .result-display {
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 130px;
+      text-align: center;
+    }
+
+    .big-number {
+      font-size: clamp(3.8rem, 15vw, 6.8rem);
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+      background: var(--big-num-grad);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 6px 18px rgba(45, 226, 230, 0.24));
+      word-break: break-word;
+    }
+
+    .big-number.pop {
+      animation: result-pop 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .big-number.rolling {
+      opacity: 0.85;
+      transform: scale(0.94);
+    }
+
+    @keyframes result-pop {
+      0% { transform: scale(0.72); }
+      60% { transform: scale(1.12); }
+      100% { transform: scale(1); }
+    }
+
+    .d6-pips-wrap {
+      margin-top: 8px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .d6-pips-wrap.visible {
+      display: flex;
+    }
+
+    .result-subtext {
+      margin-top: 6px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      min-height: 1.2em;
+    }
+
+    /* Shuffle All Grid */
+    .shuffle-panel {
+      display: none;
+      width: 100%;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 1;
+    }
+
+    .shuffle-panel.visible {
+      display: flex;
+    }
+
+    .shuffle-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .shuffle-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(54px, 1fr));
+      gap: 7px;
+      max-height: 250px;
+      overflow-y: auto;
+      padding: 6px;
+      border-radius: var(--radius-md);
+      background: var(--surface-input);
+      border: 1px solid var(--border);
+    }
+
+    .shuffle-chip {
+      padding: 8px 4px;
+      border-radius: 10px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 0.95rem;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      overflow-wrap: anywhere;
+    }
+
+    .shuffle-chip .idx {
+      display: block;
+      font-size: 0.62rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .warning-banner {
+      display: none;
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 184, 48, 0.14);
+      border: 1px solid rgba(255, 184, 48, 0.4);
+      color: var(--amber);
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-align: center;
+      z-index: 1;
+    }
+
+    .warning-banner.visible {
+      display: block;
+    }
+
+    /* Big 3D Tactile Push Button */
+    .action-wrap {
+      width: 100%;
+      max-width: 400px;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .roll-btn {
+      width: 100%;
+      padding: 17px 24px;
+      border-radius: 20px;
+      background: var(--grad-btn);
+      color: #ffffff;
+      font-size: 1.25rem;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      box-shadow:
+        0 8px 0 var(--btn-shadow-color),
+        0 14px 28px rgba(255, 66, 107, 0.35),
+        inset 0 2px 1px rgba(255, 255, 255, 0.35);
+      transform: translateY(0);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+      user-select: none;
+    }
+
+    .roll-btn.mode-deck {
+      background: var(--grad-btn-deck);
+      box-shadow:
+        0 8px 0 var(--btn-shadow-deck),
+        0 14px 28px rgba(45, 226, 230, 0.3),
+        inset 0 2px 1px rgba(255, 255, 255, 0.35);
+    }
+
+    .roll-btn.mode-shuffle {
+      background: var(--grad-btn-shuffle);
+      box-shadow:
+        0 8px 0 var(--btn-shadow-shuffle),
+        0 14px 28px rgba(138, 92, 246, 0.35),
+        inset 0 2px 1px rgba(255, 255, 255, 0.35);
+    }
+
+    .roll-btn:active,
+    .roll-btn.pressed {
+      transform: translateY(6px);
+      box-shadow:
+        0 2px 0 var(--btn-shadow-color),
+        0 4px 12px rgba(255, 66, 107, 0.25);
+    }
+
+    .roll-btn.mode-deck:active,
+    .roll-btn.mode-deck.pressed {
+      box-shadow: 0 2px 0 var(--btn-shadow-deck), 0 4px 12px rgba(45, 226, 230, 0.2);
+    }
+
+    .roll-btn.mode-shuffle:active,
+    .roll-btn.mode-shuffle.pressed {
+      box-shadow: 0 2px 0 var(--btn-shadow-shuffle), 0 4px 12px rgba(138, 92, 246, 0.25);
+    }
+
+    /* =========================================================================
+       4. HISTORY STRIP & OPTIONAL SEED CARD
+       ========================================================================= */
+    .history-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+    }
+
+    .history-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .history-list {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      flex: 1;
+      scrollbar-width: none;
+    }
+
+    .history-list::-webkit-scrollbar {
+      display: none;
+    }
+
+    .history-chip {
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--chip-bg);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      white-space: nowrap;
+      color: var(--text-primary);
+    }
+
+    .history-chip:first-child {
+      border-color: var(--turquoise);
+      background: rgba(45, 226, 230, 0.14);
+    }
+
+    .seed-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .seed-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .seed-input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .seed-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .btn-secondary {
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--chip-bg);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      transition: all 0.16s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--violet);
+      background: rgba(138, 92, 246, 0.16);
+    }
+
+    /* =========================================================================
+       5. HELP MODAL
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      /* Follows the visible area, so the on-screen keyboard can't cover it.
+         Set from the visualViewport in JS; the fallback is the whole screen. */
+      top: var(--vv-top, 0px);
+      left: 0;
+      right: 0;
+      height: var(--vv-h, 100dvh);
+      background: rgba(6, 8, 20, 0.76);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 540px;
+      max-height: calc(var(--vv-h, 100dvh) * 0.86);
+      overflow-y: auto;
+      background: var(--surface-solid);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.6);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      animation: modal-in 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes modal-in {
+      from { opacity: 0; transform: translateY(14px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--chip-bg);
+      border: 1px solid var(--border);
+      font-size: 1.2rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      color: var(--text-secondary);
+    }
+
+    .modal-close:hover {
+      color: var(--text-primary);
+      border-color: var(--coral);
+    }
+
+    .help-section {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .help-section h3 {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--turquoise);
+    }
+
+    .help-section p, .help-section li {
+      font-size: 0.86rem;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+
+    .help-section ul {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .copyright-footer {
+      margin-top: 4px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--chip-bg);
+      border: 1px solid var(--border);
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: 0.01em;
+    }
+
+    /* Toast (top-positioned so it never collides with mobile keyboards) */
+    .toast {
+      position: fixed;
+      top: max(16px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-120px);
+      background: var(--surface-solid);
+      color: var(--text-primary);
+      border: 1.5px solid var(--turquoise);
+      padding: 9px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 1200;
+      width: max-content;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* ---- Several dice: count stepper ---- */
+    .dice-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      transition: opacity 0.2s ease;
+    }
+
+    .dice-row.disabled { opacity: 0.45; }
+
+    .dice-label {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .dice-label .field-label { margin: 0; }
+
+    .dice-hint {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      min-height: 1em;
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .stepper button {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--chip-bg);
+      border: 1px solid var(--border);
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      display: grid;
+      place-items: center;
+    }
+
+    .stepper input {
+      width: 64px;
+      text-align: center;
+      padding: 9px 4px;
+      -moz-appearance: textfield;
+    }
+
+    .stepper input::-webkit-inner-spin-button,
+    .stepper input::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .stepper button:disabled,
+    .stepper input:disabled { cursor: not-allowed; }
+
+    /* ---- Cards ---- */
+    .suit-icon {
+      display: inline-block;
+      vertical-align: -0.18em;
+      margin-left: 2px;
+    }
+
+    .d6-pips-wrap .suit-icon { margin: 0; vertical-align: middle; }
+
+    .d6-pips-wrap.visible {
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Court-card names (Caballo, Cavallo...) need a smaller size than digits */
+    .big-number.wordy {
+      font-size: clamp(2.6rem, 11vw, 4.6rem);
+      line-height: 1.3;
+    }
+
+    /* A fade at the right edge hints that the preset row scrolls on phones */
+    @media (max-width: 639px) {
+      .presets-scroll {
+        padding-right: 28px;
+        -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+        mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+      }
+    }
+
+    /* ---- History entries that open a stored shuffle ---- */
+    .history-chip.clickable {
+      cursor: pointer;
+      border-color: rgba(138, 92, 246, 0.6);
+    }
+
+    .history-chip.clickable:hover {
+      background: rgba(138, 92, 246, 0.2);
+    }
+
+    #shuffle-modal-grid { max-height: 52dvh; }
+
+    /* ---- Card deck picker ---- */
+    .deck-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    select {
+      font-family: inherit;
+      background: var(--surface-input);
+      color: var(--text-primary);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0 10px;
+      height: 40px;
+      font-size: 16px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    select:focus {
+      border-color: var(--turquoise);
+      box-shadow: 0 0 0 3px rgba(45, 226, 230, 0.22);
+    }
+
+    select option {
+      background: var(--surface-solid);
+      color: var(--text-primary);
+    }
+
+    .deck-row select { flex: 1; min-width: 0; }
+
+    .toggle-pill {
+      height: 40px;
+      padding: 0 14px;
+      border-radius: var(--radius-pill);
+      background: var(--chip-bg);
+      border: 1.5px solid var(--border);
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .loaded-pill {
+      height: 30px;
+      padding: 0 11px;
+      font-size: 0.75rem;
+      margin-top: 6px;
+      align-self: flex-start;
+    }
+
+    .loaded-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+      gap: 8px;
+      max-height: 42dvh;
+      overflow-y: auto;
+      padding: 2px;
+    }
+
+    .loaded-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .loaded-cell span {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .loaded-cell input {
+      font-family: var(--font-mono, monospace);
+      padding: 8px 10px;
+    }
+
+    .loaded-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+    }
+
+    .loaded-total strong {
+      font-family: var(--font-mono, monospace);
+      font-size: 1.05rem;
+      color: var(--text-primary);
+    }
+
+    .loaded-status {
+      font-size: 0.82rem;
+      font-weight: 700;
+      min-height: 2.4em;
+      color: var(--text-secondary);
+    }
+
+    .loaded-status.ok { color: var(--turquoise); }
+    .loaded-status.bad { color: #ff7a90; }
+
+    .toggle-pill:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    .toggle-pill[aria-pressed="true"] {
+      background: rgba(138, 92, 246, 0.22);
+      border-color: rgba(138, 92, 246, 0.55);
+      color: var(--text-primary);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .big-number.pop { animation: none; }
+      .modal-card { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <main class="app-shell" id="app-shell">
+    <!-- 1. SINGLE-LINE HEADER -->
+    <header class="card header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="3" width="18" height="18" rx="4.5" stroke="#ffffff" stroke-width="2.2"/>
+            <circle cx="8.5" cy="8.5" r="1.5" fill="#ffffff"/>
+            <circle cx="15.5" cy="8.5" r="1.5" fill="#ffffff"/>
+            <circle cx="12" cy="12" r="1.5" fill="#ffffff"/>
+            <circle cx="8.5" cy="15.5" r="1.5" fill="#ffffff"/>
+            <circle cx="15.5" cy="15.5" r="1.5" fill="#ffffff"/>
+          </svg>
+        </div>
+        <span class="brand-title">Simple Dice</span>
+      </div>
+
+      <div class="header-controls">
+        <button id="btn-theme" class="icon-btn" type="button" title="Switch Theme (Arcade Neon)" aria-label="Switch Theme">
+          <span id="theme-icon">⚡</span><span class="btn-label" id="theme-label">Neon</span>
+        </button>
+        <button id="btn-anim" class="icon-btn active" type="button" title="Toggle Animation vs Instant" aria-label="Toggle Animation">
+          <span id="anim-icon">✨</span><span class="btn-label" id="anim-label">Animated</span>
+        </button>
+        <button id="btn-sound" class="icon-btn active" type="button" title="Toggle Sound Effects" aria-label="Toggle Sound">
+          <span id="sound-icon">🔊</span><span class="btn-label" id="sound-label">Sound</span>
+        </button>
+        <button id="btn-help" class="icon-btn help-btn" type="button" title="Help &amp; Security Info" aria-label="Help">?</button>
+      </div>
+    </header>
+
+    <!-- 2. PRESETS & RANGE / MODE CONTROLS -->
+    <section class="card">
+      <div class="presets-scroll" id="presets-bar" role="group" aria-label="Common Presets"></div>
+
+      <div class="controls-grid">
+        <div class="range-row">
+          <div>
+            <label class="field-label" for="input-low">Low</label>
+            <input id="input-low" type="number" value="1" step="1" />
+          </div>
+          <div>
+            <label class="field-label" for="input-high">High</label>
+            <input id="input-high" type="number" value="6" step="1" />
+          </div>
+        </div>
+
+        <div>
+          <span class="field-label">Mode</span>
+          <div class="segmented" role="group" aria-label="Mode">
+            <button class="seg-btn active" data-mode="single" type="button" aria-pressed="true">Single</button>
+            <button class="seg-btn" data-mode="shuffle" type="button" aria-pressed="false">Shuffle All</button>
+            <button class="seg-btn" data-mode="deck" type="button" aria-pressed="false">Deck</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="dice-row" id="dice-row">
+        <div class="dice-label">
+          <label class="field-label" id="dice-label" for="input-count">Dice to add up</label>
+          <span class="dice-hint" id="dice-hint"></span>
+          <button id="btn-loaded" class="toggle-pill loaded-pill" type="button" aria-pressed="false">⚖ Loaded odds</button>
+        </div>
+        <div class="stepper">
+          <button id="btn-dice-minus" type="button" aria-label="One fewer die">&minus;</button>
+          <input id="input-count" type="number" inputmode="numeric" min="1" max="100" step="1" value="1" />
+          <button id="btn-dice-plus" type="button" aria-label="One more die">+</button>
+        </div>
+      </div>
+
+      <!-- Shown instead of the dice row when Cards is selected -->
+      <div class="deck-row" id="deck-row" style="display:none;">
+        <select id="select-deck" aria-label="Card deck"></select>
+        <button id="btn-jokers" class="toggle-pill" type="button" aria-pressed="false">+ 2 Jokers</button>
+        <select id="select-wheel" aria-label="Roulette wheel" style="display:none;">
+          <option value="eu">European · 0, 1–36</option>
+          <option value="us">American · 0, 00, 1–36</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- 3. CENTERPIECE RESULT STAGE & TACTILE ROLL BUTTON -->
+    <section class="card stage-card">
+      <div class="stage-glow"></div>
+
+      <div class="stage-meta">
+        <span id="range-badge">d6 (1 – 6)</span>
+        <span id="mode-status-pill" class="mode-status-pill random">● True Random</span>
+        <div class="deck-controls" id="deck-controls" style="display:none;">
+          <span id="deck-progress">0 / 6 drawn</span>
+          <button id="btn-reshuffle" class="mini-btn" type="button">↻ Reshuffle</button>
+        </div>
+      </div>
+
+      <div id="warning-banner" class="warning-banner"></div>
+
+      <!-- Single & Deck Display -->
+      <div class="result-display" id="single-display">
+        <div class="big-number" id="big-number">—</div>
+        <div class="d6-pips-wrap" id="d6-pips-wrap" aria-hidden="true"></div>
+        <div class="result-subtext" id="result-subtext">Tap ROLL or press Spacebar</div>
+      </div>
+
+      <!-- Shuffle All Display -->
+      <div class="shuffle-panel" id="shuffle-panel">
+        <div class="shuffle-toolbar">
+          <span id="shuffle-count-label" style="font-size:0.82rem;font-weight:700;color:var(--text-secondary);">
+            Ready to shuffle
+          </span>
+          <button id="btn-copy-list" class="mini-btn" type="button">📋 Copy List</button>
+        </div>
+        <div class="shuffle-grid" id="shuffle-grid"></div>
+      </div>
+
+      <div class="action-wrap">
+        <button id="btn-roll" class="roll-btn" type="button">ROLL</button>
+      </div>
+    </section>
+
+    <!-- 4. HISTORY STRIP -->
+    <section class="card history-bar">
+      <span class="history-label">History</span>
+      <div class="history-list" id="history-list">
+        <span style="font-size:0.8rem;color:var(--text-muted);">No rolls yet</span>
+      </div>
+      <button id="btn-clear-history" class="mini-btn" type="button">Clear</button>
+    </section>
+
+    <!-- 5. OPTIONAL SEED CARD -->
+    <section class="card seed-card">
+      <div class="seed-header">
+        <label class="field-label" for="input-seed" style="margin:0;">Optional Seed (Reproducible Sequence)</label>
+        <span id="seed-draw-index" style="font-size:0.75rem;font-family:var(--font-mono);color:var(--text-muted);">Off</span>
+      </div>
+      <div class="seed-input-row">
+        <input id="input-seed" type="text" placeholder="Leave blank for true random..." autocomplete="off" />
+        <button id="btn-clear-seed" class="mini-btn" type="button" title="Clear seed" style="padding:10px 13px;display:none;">✕</button>
+      </div>
+      <div class="seed-actions">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="btn-gen-seed" class="btn-secondary" type="button">🎲 Random Seed</button>
+          <button id="btn-reset-stream" class="btn-secondary" type="button" style="display:none;">↺ Reset Stream</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- HELP & UNDER-THE-HOOD MODAL -->
+  <div id="help-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="help-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="help-modal-title">How Simple Dice Works</h2>
+        <button class="modal-close" data-close-modal="help-modal" type="button" aria-label="Close">×</button>
+      </div>
+
+      <div class="help-section">
+        <h3>Modes</h3>
+        <ul>
+          <li><strong>Single:</strong> Roll one random value at a time from your chosen range, or roll several dice and add them up (see <em>Several dice</em> below).</li>
+          <li><strong>Shuffle All:</strong> Places every item in the range into a randomized order at once, with a one-tap Copy List button.</li>
+          <li><strong>Deck:</strong> Deals items one at a time without repeats until the entire range is drawn.</li>
+        </ul>
+      </div>
+
+      <div class="help-section">
+        <h3>Playing cards</h3>
+        <p>
+          Choose <strong>Cards</strong>, then pick a deck from the list: Standard 52; Spanish 40 and 48 (baraja española: Oros, Copas, Espadas, Bastos); Italian 40 (Denari, Coppe, Spade, Bastoni); Piquet / Skat 32 (the German 32-card deck); Jass / Durak 36; Euchre 24; Pinochle 48 (every card twice); Canasta 108 (two decks and 4 jokers); and Blackjack shoes of 2, 6 or 8 decks. The decks without Spanish or Italian suits use the standard suits, so translate them to your own deck as you see fit. <strong>+ 2 Jokers</strong> adds a red and a black joker to any deck that doesn't already have them. Use <strong>Deck</strong> mode to deal without repeats, <strong>Shuffle All</strong> for a whole shuffled deck, or <strong>Single</strong> to draw a card and put it back every time. In the Spanish and Italian decks the small numbers are the card values, for example 10, 11, 12 for Sota, Caballo, Rey, or 8, 9, 10 for Fante, Cavallo, Re. Your deck choice is remembered.
+        </p>
+      </div>
+
+      <div class="help-section">
+        <h3>Blackjack</h3>
+        <p>
+          The Blackjack options are shoes of several standard decks (casinos commonly use 6 or 8; 6 is a good default). In <strong>Deck</strong> mode the shoe is dealt without repeats and each card shows its blackjack value (Ace: 1 or 11, face cards: 10). When the shoe runs out, the next draw reshuffles it.
+        </p>
+      </div>
+
+      <div class="help-section">
+        <h3>Roulette</h3>
+        <p>
+          Choose <strong>Roulette</strong>, then a <strong>European</strong> wheel (0 and 1–36) or an <strong>American</strong> wheel (0, 00, and 1–36). Each spin shows the pocket's color, odd or even, and low (1–18) or high (19–36). Your wheel choice is remembered.
+        </p>
+      </div>
+
+      <div class="help-section">
+        <h3>Loaded dice and coins</h3>
+        <p>
+          With a numeric range or the Coin preset in <strong>Single</strong> mode, turn on <strong>Loaded odds</strong>. A box appears for each outcome, labeled with its value (or Heads and Tails for a coin). Type its probability: a decimal (<em>0.25</em>), a fraction (<em>1/3</em>), or a percentage (<em>25%</em>). The <strong>Total</strong> at the bottom must be 1 (or 100%). Apply stays off until every box is filled in and the total is right. The odds apply to every die or coin you add up, work with a seed, and are limited to 100 outcomes. They are cleared when you change the range, and turned off with the same button.
+        </p>
+      </div>
+
+      <div class="help-section">
+        <h3>Several dice and coins</h3>
+        <p>
+          In <strong>Single</strong> mode with a numeric range, use <strong>Dice to add up</strong> (1–100) to roll several dice and see their total, with each die listed under it. With the <strong>Coin</strong> preset the same control becomes <strong>Coins to add up</strong>: Heads counts 0 and Tails counts 1, so the total is the number of tails. Totals are not evenly spread: with 2d6, a 7 comes up six times as often as a 2 or a 12, and with several coins the middle counts are the likeliest.
+        </p>
+      </div>
+
+      <div class="help-section">
+        <h3>History</h3>
+        <p>
+          The last 15 results are kept. Tap a history entry ending in › to reopen that shuffle and copy it; shuffles are kept until you close or reload the app.
+        </p>
+      </div>
+
+      <div class="help-section">
+        <h3>Presets</h3>
+        <p>
+          Pick from <strong>Coin</strong> (Heads/Tails), card decks, tabletop dice (<strong>d4, d6, d8, d10, d12, d20, d100</strong>), <strong>Hex</strong> (0–F), or <strong>A–Z</strong> (alphabetic letters across all three modes). Editing Low or High switches back to custom numbers. Custom ranges may go from −1,000,000,000,000,000 to 1,000,000,000,000,000.
+        </p>
+      </div>
+
+      <div class="help-section">
+        <h3>Random vs. Seeded Mode</h3>
+        <p>
+          By default, every roll is unpredictable. Entering any text in <strong>Optional Seed</strong> switches to a reproducible deterministic sequence—anyone using the same seed, range, and number of dice gets the exact same sequence. Touch and timing entropy is ignored while seeded.
+        </p>
+      </div>
+
+      <div class="help-section">
+        <h3>Under the Hood (Security &amp; Math)</h3>
+        <ul>
+          <li><strong>Cryptographic Engine:</strong> Powered by a pure-JavaScript <strong>RFC 8439 ChaCha20</strong> CSPRNG/DRBG (256-bit key, 96-bit nonce, 32-bit block counter).</li>
+          <li><strong>Automatic Entropy:</strong> In Random mode, every draw rekeys ChaCha20 with a <strong>SHA-256</strong> hash of 32 fresh bytes from the operating system's <code>crypto.getRandomValues()</code>, mixed with the timing and position of your recent touches, taps, and key presses. Nothing to do on your part: just use the app.</li>
+          <li><strong>Zero Bias:</strong> Uses strict <strong>rejection sampling</strong> to eliminate modulo bias across any integer range, and an unbiased <strong>Fisher-Yates shuffle</strong> for Shuffle All and Deck modes.</li>
+        </ul>
+      </div>
+
+      <div class="copyright-footer">
+        Simple Dice v1.12 &middot; &copy; 2026 Francisco Ruiz. Released under the GNU General Public License v3.0 or later (GPL-3.0-or-later).
+      </div>
+    </div>
+  </div>
+
+  <!-- STORED SHUFFLE (opened from History) -->
+  <div id="shuffle-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="shuffle-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="shuffle-modal-title">Earlier shuffle</h2>
+        <button class="modal-close" data-close-modal="shuffle-modal" type="button" aria-label="Close">×</button>
+      </div>
+      <div class="shuffle-toolbar">
+        <span id="shuffle-modal-info" style="font-size:0.82rem;font-weight:700;color:var(--text-secondary);"></span>
+        <button id="btn-modal-copy" class="mini-btn" type="button">📋 Copy List</button>
+      </div>
+      <div class="shuffle-grid" id="shuffle-modal-grid"></div>
+    </div>
+  </div>
+
+  <!-- LOADED DICE / COINS -->
+  <div id="loaded-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="loaded-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="loaded-modal-title">Loaded dice</h2>
+        <button class="modal-close" data-close-modal="loaded-modal" type="button" aria-label="Close">×</button>
+      </div>
+      <p id="loaded-modal-info" style="font-size:0.85rem;color:var(--text-secondary);"></p>
+      <div class="loaded-grid" id="loaded-grid"></div>
+      <div class="loaded-total"><span>Total</span><strong id="loaded-total">—</strong></div>
+      <div id="loaded-status" class="loaded-status" aria-live="polite"></div>
+      <div class="shuffle-toolbar">
+        <button id="btn-loaded-fair" class="mini-btn" type="button">Make fair</button>
+        <button id="btn-loaded-apply" class="btn-secondary" type="button">Apply</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* =========================================================================
+       1. SYNCHRONOUS PURE-JS CRYPTO ENGINE (SHA-256 + RFC 8439 ChaCha20)
+       ========================================================================= */
+    const CryptoEngine = (() => {
+      const SHA256_K = new Uint32Array([
+        0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+        0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+        0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+        0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+        0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+        0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+        0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+        0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+      ]);
+
+      function sha256(data) {
+        const len = data.length;
+        const bitLen = len * 8;
+        const paddedLen = Math.ceil((len + 9) / 64) * 64;
+        const padded = new Uint8Array(paddedLen);
+        padded.set(data);
+        padded[len] = 0x80;
+        const view = new DataView(padded.buffer);
+        view.setUint32(paddedLen - 8, Math.floor(bitLen / 0x100000000), false);
+        view.setUint32(paddedLen - 4, bitLen >>> 0, false);
+
+        let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
+        let h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+        const w = new Uint32Array(64);
+
+        for (let offset = 0; offset < paddedLen; offset += 64) {
+          for (let i = 0; i < 16; i++) w[i] = view.getUint32(offset + i * 4, false);
+          for (let i = 16; i < 64; i++) {
+            const s0 = ((w[i-15] >>> 7) | (w[i-15] << 25)) ^ ((w[i-15] >>> 18) | (w[i-15] << 14)) ^ (w[i-15] >>> 3);
+            const s1 = ((w[i-2] >>> 17) | (w[i-2] << 15)) ^ ((w[i-2] >>> 19) | (w[i-2] << 13)) ^ (w[i-2] >>> 10);
+            w[i] = (w[i-16] + s0 + w[i-7] + s1) >>> 0;
+          }
+          let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+          for (let i = 0; i < 64; i++) {
+            const S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+            const ch = (e & f) ^ (~e & g);
+            const t1 = (h + S1 + ch + SHA256_K[i] + w[i]) >>> 0;
+            const S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+            const maj = (a & b) ^ (a & c) ^ (b & c);
+            const t2 = (S0 + maj) >>> 0;
+            h = g; g = f; f = e; e = (d + t1) >>> 0;
+            d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+          }
+          h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0;
+          h4 = (h4 + e) >>> 0; h5 = (h5 + f) >>> 0; h6 = (h6 + g) >>> 0; h7 = (h7 + h) >>> 0;
+        }
+        const out = new Uint8Array(32);
+        const outView = new DataView(out.buffer);
+        [h0,h1,h2,h3,h4,h5,h6,h7].forEach((val, idx) => outView.setUint32(idx * 4, val, false));
+        return out;
+      }
+
+      class ChaCha20 {
+        constructor(keyBytes, nonceBytes, counter = 0) {
+          this.state = new Uint32Array(16);
+          this.working = new Uint32Array(16);
+          this.block = new Uint8Array(64);
+          this.blockPos = 64;
+
+          this.state[0] = 0x61707865;
+          this.state[1] = 0x3320646e;
+          this.state[2] = 0x79622d32;
+          this.state[3] = 0x6b206574;
+
+          const kv = new DataView(keyBytes.buffer, keyBytes.byteOffset, 32);
+          for (let i = 0; i < 8; i++) this.state[4 + i] = kv.getUint32(i * 4, true);
+
+          this.state[12] = counter >>> 0;
+
+          const nv = new DataView(nonceBytes.buffer, nonceBytes.byteOffset, 12);
+          this.state[13] = nv.getUint32(0, true);
+          this.state[14] = nv.getUint32(4, true);
+          this.state[15] = nv.getUint32(8, true);
+        }
+
+        _rotl(v, n) { return ((v << n) | (v >>> (32 - n))) >>> 0; }
+
+        _qr(x, a, b, c, d) {
+          x[a] = (x[a] + x[b]) >>> 0; x[d] = this._rotl(x[d] ^ x[a], 16);
+          x[c] = (x[c] + x[d]) >>> 0; x[b] = this._rotl(x[b] ^ x[c], 12);
+          x[a] = (x[a] + x[b]) >>> 0; x[d] = this._rotl(x[d] ^ x[a], 8);
+          x[c] = (x[c] + x[d]) >>> 0; x[b] = this._rotl(x[b] ^ x[c], 7);
+        }
+
+        _nextBlock() {
+          const x = this.working;
+          x.set(this.state);
+          for (let i = 0; i < 10; i++) {
+            this._qr(x, 0, 4, 8, 12); this._qr(x, 1, 5, 9, 13);
+            this._qr(x, 2, 6, 10, 14); this._qr(x, 3, 7, 11, 15);
+            this._qr(x, 0, 5, 10, 15); this._qr(x, 1, 6, 11, 12);
+            this._qr(x, 2, 7, 8, 13); this._qr(x, 3, 4, 9, 14);
+          }
+          const dv = new DataView(this.block.buffer);
+          for (let i = 0; i < 16; i++) {
+            dv.setUint32(i * 4, (x[i] + this.state[i]) >>> 0, true);
+          }
+          this.state[12] = (this.state[12] + 1) >>> 0;
+          this.blockPos = 0;
+        }
+
+        nextUint32() {
+          if (this.blockPos > 60) this._nextBlock();
+          const dv = new DataView(this.block.buffer);
+          const val = dv.getUint32(this.blockPos, true);
+          this.blockPos += 4;
+          return val;
+        }
+
+        nextUint53() {
+          const hi = this.nextUint32() & 0x001fffff;
+          const lo = this.nextUint32();
+          return hi * 0x100000000 + lo;
+        }
+
+        nextUnbiased(span) {
+          if (span <= 1) return 0;
+          if (span <= 0x100000000) {
+            const limit = Math.floor(0x100000000 / span) * span;
+            let r;
+            do { r = this.nextUint32(); } while (r >= limit);
+            return r % span;
+          } else {
+            const MAX53 = 0x20000000000000;
+            const limit = Math.floor(MAX53 / span) * span;
+            let r;
+            do { r = this.nextUint53(); } while (r >= limit);
+            return r % span;
+          }
+        }
+      }
+
+      // Ring buffer of raw user-event samples (x, y, extra, timestamp). Stored
+      // losslessly and hashed with OS randomness on every draw, so it can only
+      // add unpredictability, never remove it.
+      const entropyPool = new Float64Array(128);
+      const entropyBytes = new Uint8Array(entropyPool.buffer);
+      let entropyIdx = 0;
+
+      function addEntropy(a, b, c) {
+        entropyPool[entropyIdx] = +a || 0;
+        entropyPool[entropyIdx + 1] = +b || 0;
+        entropyPool[entropyIdx + 2] = +c || 0;
+        entropyPool[entropyIdx + 3] = performance.now();
+        entropyIdx = (entropyIdx + 4) % entropyPool.length;
+      }
+
+      // Largest span the unbiased sampler handles exactly (2^53 - 1)
+      const MAX_SPAN = Number.MAX_SAFE_INTEGER;
+
+      let seededMode = false;
+      let seedString = '';
+      let deterministicStream = null;
+      let drawIndex = 0;
+      const enc = new TextEncoder();
+
+      function setSeed(str) {
+        const trimmed = str.trim();
+        seedString = trimmed;
+        if (!trimmed) {
+          seededMode = false;
+          deterministicStream = null;
+          drawIndex = 0;
+          return;
+        }
+        seededMode = true;
+        drawIndex = 0;
+        const keyMaterial = sha256(enc.encode('SimpleDice:Key:' + trimmed));
+        const nonceMaterial = sha256(enc.encode('SimpleDice:Nonce:' + trimmed));
+        deterministicStream = new ChaCha20(keyMaterial, nonceMaterial.slice(0, 12), 0);
+      }
+
+      function resetStream() {
+        if (seededMode) setSeed(seedString);
+      }
+
+      function getActiveStream() {
+        if (seededMode && deterministicStream) return deterministicStream;
+
+        const osBytes = new Uint8Array(32);
+        // Throws if the browser has no Web Crypto (very old browsers only)
+        window.crypto.getRandomValues(osBytes);
+        const timeBuf = new ArrayBuffer(16);
+        const tv = new DataView(timeBuf);
+        tv.setFloat64(0, performance.now(), true);
+        tv.setFloat64(8, Date.now(), true);
+
+        const combined = new Uint8Array(osBytes.length + entropyBytes.length + 16);
+        combined.set(osBytes, 0);
+        combined.set(entropyBytes, osBytes.length);
+        combined.set(new Uint8Array(timeBuf), osBytes.length + entropyBytes.length);
+
+        const key = sha256(combined);
+        const nonceInput = new Uint8Array(32 + 16);
+        nonceInput.set(key, 0);
+        nonceInput.set(new Uint8Array(timeBuf), 32);
+        const nonceHash = sha256(nonceInput);
+
+        return new ChaCha20(key, nonceHash.slice(0, 12), 0);
+      }
+
+      // Roll `count` dice from one stream. With count = 1 this makes exactly the
+      // same draw as before, so existing seeds keep giving the same sequences.
+      function rollDice(low, high, count) {
+        const min = Math.min(low, high);
+        const max = Math.max(low, high);
+        const span = max - min + 1;
+        if (!Number.isSafeInteger(min) || !Number.isSafeInteger(max) || span > MAX_SPAN) {
+          throw new RangeError('Range too large');
+        }
+        const stream = getActiveStream();
+        const out = new Array(count);
+        for (let i = 0; i < count; i++) out[i] = min + stream.nextUnbiased(span);
+        if (seededMode) drawIndex++;
+        return out;
+      }
+
+      // Loaded dice: `cum` holds cumulative integer weights, one per outcome.
+      // Same unbiased draw as above, then a lookup in the cumulative table.
+      function rollWeighted(low, cum, count) {
+        const total = cum[cum.length - 1];
+        const stream = getActiveStream();
+        const out = new Array(count);
+        for (let i = 0; i < count; i++) {
+          const x = stream.nextUnbiased(total);
+          let k = 0;
+          while (x >= cum[k]) k++;
+          out[i] = low + k;
+        }
+        if (seededMode) drawIndex++;
+        return out;
+      }
+
+      function randomInt(low, high) {
+        return rollDice(low, high, 1)[0];
+      }
+
+      function shuffleRange(low, high) {
+        const min = Math.min(low, high);
+        const max = Math.max(low, high);
+        const len = max - min + 1;
+        const arr = new Array(len);
+        for (let i = 0; i < len; i++) arr[i] = min + i;
+
+        const stream = getActiveStream();
+        for (let i = len - 1; i > 0; i--) {
+          const j = stream.nextUnbiased(i + 1);
+          const tmp = arr[i];
+          arr[i] = arr[j];
+          arr[j] = tmp;
+        }
+        if (seededMode) drawIndex++;
+        return arr;
+      }
+
+      return {
+        addEntropy,
+        setSeed,
+        resetStream,
+        isSeeded: () => seededMode,
+        getDrawIndex: () => drawIndex,
+        randomInt,
+        rollDice,
+        rollWeighted,
+        shuffleRange
+      };
+    })();
+
+    /* =========================================================================
+       2. WEB AUDIO SYNTHESIZER
+       ========================================================================= */
+    const SoundFX = (() => {
+      let ctx = null;
+      let enabled = true;
+
+      function ensureCtx() {
+        if (!enabled) return null;
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+        return ctx;
+      }
+
+      function playTick(pitchFactor = 1) {
+        const c = ensureCtx();
+        if (!c) return;
+        const now = c.currentTime;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(320 * pitchFactor, now);
+        osc.frequency.exponentialRampToValueAtTime(110, now + 0.032);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(now);
+        osc.stop(now + 0.04);
+      }
+
+      function playLand(celebrate = false) {
+        const c = ensureCtx();
+        if (!c) return;
+        const now = c.currentTime;
+
+        const osc1 = c.createOscillator();
+        const g1 = c.createGain();
+        osc1.type = 'sine';
+        osc1.frequency.setValueAtTime(195, now);
+        osc1.frequency.exponentialRampToValueAtTime(68, now + 0.13);
+        g1.gain.setValueAtTime(0.2, now);
+        g1.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        osc1.connect(g1);
+        g1.connect(c.destination);
+        osc1.start(now);
+        osc1.stop(now + 0.16);
+
+        const notes = celebrate ? [523.25, 659.25, 783.99, 1046.5] : [660, 880];
+        notes.forEach((freq, idx) => {
+          const osc = c.createOscillator();
+          const g = c.createGain();
+          osc.type = 'triangle';
+          const t = now + idx * 0.055;
+          osc.frequency.setValueAtTime(freq, t);
+          g.gain.setValueAtTime(0.1, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+          osc.connect(g);
+          g.connect(c.destination);
+          osc.start(t);
+          osc.stop(t + 0.24);
+        });
+      }
+
+      return {
+        setEnabled: (v) => { enabled = v; },
+        isEnabled: () => enabled,
+        playTick,
+        playLand
+      };
+    })();
+
+    /* =========================================================================
+       3. CONFETTI OVERLAY
+       ========================================================================= */
+    const Confetti = (() => {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      let particles = [];
+      let rafId = null;
+      const colors = ['#ff5e7e', '#ffb830', '#2de2e6', '#8a5cf6', '#22d39b', '#ffffff'];
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = window.innerWidth * dpr;
+        canvas.height = window.innerHeight * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      function burst(x, y, count = 24) {
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 3 + Math.random() * 6.5;
+          particles.push({
+            x, y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 2.5,
+            size: 4 + Math.random() * 5,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            alpha: 1,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.25
+          });
+        }
+        if (!rafId) loop();
+      }
+
+      function loop() {
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx; p.y += p.vy;
+          p.vy += 0.18; p.vx *= 0.98;
+          p.rot += p.vrot; p.alpha -= 0.022;
+          if (p.alpha <= 0) { particles.splice(i, 1); continue; }
+          ctx.save();
+          ctx.globalAlpha = p.alpha;
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          ctx.restore();
+        }
+        rafId = particles.length > 0 ? requestAnimationFrame(loop) : null;
+      }
+
+      return { burst };
+    })();
+
+    /* =========================================================================
+       5. MOBILE KEYBOARD AVOIDANCE (visualViewport + Focus Scroll)
+       ========================================================================= */
+    (() => {
+      const shell = document.getElementById('app-shell');
+
+      function syncKeyboardPadding() {
+        if (!window.visualViewport) return;
+        const kbHeight = Math.max(0, window.innerHeight - window.visualViewport.height);
+        shell.style.paddingBottom = kbHeight > 40 ? `${kbHeight + 24}px` : '0px';
+      }
+
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', syncKeyboardPadding);
+        window.visualViewport.addEventListener('scroll', syncKeyboardPadding);
+      }
+
+      document.querySelectorAll('input').forEach(input => {
+        input.addEventListener('focus', () => {
+          const scrollTarget = () => {
+            syncKeyboardPadding();
+            input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          };
+          setTimeout(scrollTarget, 120);
+          setTimeout(scrollTarget, 320);
+        });
+        input.addEventListener('blur', () => {
+          setTimeout(syncKeyboardPadding, 150);
+        });
+      });
+    })();
+
+    /* =========================================================================
+       6. APP STATE, PRESETS (INCLUDING HEX & A–Z) & UI CONTROLLER
+       ========================================================================= */
+    const PRESETS = [
+      { id: 'coin',  label: 'Coin', low: 0, high: 1,   color: '#ffb830', format: 'coin'  },
+      { id: 'd4',    label: 'd4',   low: 1, high: 4,   color: '#22d39b', format: 'num'   },
+      { id: 'd6',    label: 'd6',   low: 1, high: 6,   color: '#ff5e7e', format: 'num'   },
+      { id: 'd8',    label: 'd8',   low: 1, high: 8,   color: '#2de2e6', format: 'num'   },
+      { id: 'd10',   label: 'd10',  low: 1, high: 10,  color: '#8a5cf6', format: 'num'   },
+      { id: 'd12',   label: 'd12',  low: 1, high: 12,  color: '#f97316', format: 'num'   },
+      { id: 'd20',   label: 'd20',  low: 1, high: 20,  color: '#ec4899', format: 'num'   },
+      { id: 'd100',  label: 'd100', low: 1, high: 100, color: '#06b6d4', format: 'num'   },
+      { id: 'hex',   label: 'Hex',  low: 0, high: 15,  color: '#6366f1', format: 'hex'   },
+      { id: 'alpha', label: 'A–Z',  low: 1, high: 26,  color: '#10b981', format: 'alpha' },
+      { id: 'cards', label: 'Cards', low: 1, high: 52, color: '#0ea5e9', format: 'cards' },
+      { id: 'roulette', label: 'Roulette', low: 0, high: 36, color: '#e11d48', format: 'roulette' }
+    ];
+
+    const MAX_SHUFFLE_ITEMS = 10000;
+    const MAX_ABS_VALUE = 1e15;   // keeps every span exactly representable
+    const MAX_DICE = 100;
+
+    const THEMES = [
+      { id: 'neon',  icon: '⚡', label: 'Neon',  name: 'Arcade Neon', themeColor: '#070214' },
+      { id: 'light', icon: '☀️', label: 'Light', name: 'Sunny Light', themeColor: '#f4f6ff' }
+    ];
+
+    const state = {
+      themeIndex: 0,
+      mode: 'single',       // 'single' | 'shuffle' | 'deck'
+      format: 'num',        // 'num' | 'coin' | 'hex' | 'alpha' | 'cards'
+      cardDeck: 'fr52',     // a key of CARD_DECKS (used when format is 'cards')
+      jokers: 0,            // 0 or 2 jokers added to the deck
+      loaded: null,         // { key, cum, text } when loaded odds are on
+      loadedVals: null,     // last odds typed, to edit again
+      wheel: 'eu',          // 'eu' (0-36) or 'us' (0, 00, 1-36); 37 stands for 00
+      activePreset: 'd6',
+      animated: true,
+      isRolling: false,
+      history: [],
+      lastShuffle: null,    // { list, ctx } of the shuffle shown in the main panel
+      deck: [],
+      deckIndex: 0
+    };
+
+    const el = {
+      metaThemeColor: document.getElementById('meta-theme-color'),
+      btnTheme: document.getElementById('btn-theme'),
+      themeIcon: document.getElementById('theme-icon'),
+      themeLabel: document.getElementById('theme-label'),
+      btnAnim: document.getElementById('btn-anim'),
+      animIcon: document.getElementById('anim-icon'),
+      animLabel: document.getElementById('anim-label'),
+      btnSound: document.getElementById('btn-sound'),
+      soundIcon: document.getElementById('sound-icon'),
+      soundLabel: document.getElementById('sound-label'),
+      btnHelp: document.getElementById('btn-help'),
+      presetsBar: document.getElementById('presets-bar'),
+      inputLow: document.getElementById('input-low'),
+      inputHigh: document.getElementById('input-high'),
+      diceRow: document.getElementById('dice-row'),
+      diceLabel: document.getElementById('dice-label'),
+      deckRow: document.getElementById('deck-row'),
+      selectDeck: document.getElementById('select-deck'),
+      btnJokers: document.getElementById('btn-jokers'),
+      btnLoaded: document.getElementById('btn-loaded'),
+      loadedModal: document.getElementById('loaded-modal'),
+      loadedTitle: document.getElementById('loaded-modal-title'),
+      loadedInfo: document.getElementById('loaded-modal-info'),
+      loadedGrid: document.getElementById('loaded-grid'),
+      loadedTotal: document.getElementById('loaded-total'),
+      loadedStatus: document.getElementById('loaded-status'),
+      btnLoadedApply: document.getElementById('btn-loaded-apply'),
+      btnLoadedFair: document.getElementById('btn-loaded-fair'),
+      selectWheel: document.getElementById('select-wheel'),
+      diceHint: document.getElementById('dice-hint'),
+      inputCount: document.getElementById('input-count'),
+      btnDiceMinus: document.getElementById('btn-dice-minus'),
+      btnDicePlus: document.getElementById('btn-dice-plus'),
+      segBtns: document.querySelectorAll('.seg-btn'),
+      rangeBadge: document.getElementById('range-badge'),
+      modeStatusPill: document.getElementById('mode-status-pill'),
+      deckControls: document.getElementById('deck-controls'),
+      deckProgress: document.getElementById('deck-progress'),
+      btnReshuffle: document.getElementById('btn-reshuffle'),
+      warningBanner: document.getElementById('warning-banner'),
+      singleDisplay: document.getElementById('single-display'),
+      bigNumber: document.getElementById('big-number'),
+      d6PipsWrap: document.getElementById('d6-pips-wrap'),
+      resultSubtext: document.getElementById('result-subtext'),
+      shufflePanel: document.getElementById('shuffle-panel'),
+      shuffleGrid: document.getElementById('shuffle-grid'),
+      shuffleCountLabel: document.getElementById('shuffle-count-label'),
+      btnCopyList: document.getElementById('btn-copy-list'),
+      btnRoll: document.getElementById('btn-roll'),
+      historyList: document.getElementById('history-list'),
+      btnClearHistory: document.getElementById('btn-clear-history'),
+      inputSeed: document.getElementById('input-seed'),
+      seedDrawIndex: document.getElementById('seed-draw-index'),
+      btnGenSeed: document.getElementById('btn-gen-seed'),
+      btnResetStream: document.getElementById('btn-reset-stream'),
+      btnClearSeed: document.getElementById('btn-clear-seed'),
+      helpModal: document.getElementById('help-modal'),
+      shuffleModal: document.getElementById('shuffle-modal'),
+      shuffleModalTitle: document.getElementById('shuffle-modal-title'),
+      shuffleModalInfo: document.getElementById('shuffle-modal-info'),
+      shuffleModalGrid: document.getElementById('shuffle-modal-grid'),
+      btnModalCopy: document.getElementById('btn-modal-copy'),
+      toast: document.getElementById('toast')
+    };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      el.toast.textContent = msg;
+      el.toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.toast.classList.remove('show'), 2100);
+    }
+
+    /* ---------- Card decks ---------- */
+    // Suit symbols drawn as small SVGs so they look the same on every phone
+    const SUIT_SHAPES = {
+      spade:   '<path d="M24 4C24 4 7 18 7 29a9 9 0 0 0 15 6.5c0 4-1.5 6.5-4.5 8.5h13c-3-2-4.5-4.5-4.5-8.5a9 9 0 0 0 15-6.5C41 18 24 4 24 4z" fill="currentColor"/>',
+      heart:   '<path d="M24 43C9 31 5 23 5 16a10 10 0 0 1 19-4 10 10 0 0 1 19 4c0 7-4 15-19 27z" fill="currentColor"/>',
+      diamond: '<path d="M24 3L40 24 24 45 8 24z" fill="currentColor"/>',
+      club:    '<g fill="currentColor"><circle cx="24" cy="14" r="9"/><circle cx="13" cy="29" r="9"/><circle cx="35" cy="29" r="9"/><path d="M24 26c0 8-2 13-7 18h14c-5-5-7-10-7-18z"/></g>',
+      gold:    '<circle cx="24" cy="24" r="18" fill="none" stroke="currentColor" stroke-width="4.5"/><circle cx="24" cy="24" r="7.5" fill="currentColor"/>',
+      cup:     '<path d="M8 7h32c0 14-7 22-16 22S8 21 8 7z" fill="currentColor"/><path d="M24 29v11M14 42h20" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>',
+      sword:   '<path d="M24 2l5.5 8V30h-11V10z" fill="currentColor"/><path d="M11 33h26M24 33v11" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>',
+      baton:   '<g transform="rotate(30 24 24)" fill="currentColor"><path d="M17 12a7 7 0 0 1 14 0l-3 11-2 22h-4L20 23z"/><circle cx="19" cy="26" r="3.8"/><circle cx="29" cy="34" r="3.8"/></g>'
+    };
+
+    // Roulette pocket: a disc with a light rim so black shows up on the dark Neon theme
+    SUIT_SHAPES.dot = '<circle cx="24" cy="24" r="19" fill="currentColor" stroke="rgba(255,255,255,0.55)" stroke-width="3"/>';
+    SUIT_SHAPES.star = '<polygon points="24.0,4.0 29.1,18.0 44.0,18.5 32.2,27.7 36.3,42.0 24.0,33.6 11.7,42.0 15.8,27.7 4.0,18.5 18.9,18.0" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>';
+
+    const BLACK = 'var(--text-primary)';
+    const RED = 'var(--coral)';
+
+    const frRanks = (labels) => labels.map(r => ({
+      big: r, short: r, name: { A: 'Ace', J: 'Jack', Q: 'Queen', K: 'King' }[r] || r
+    }));
+    const FR_RANKS      = frRanks(['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K']);
+    const PIQUET_RANKS  = frRanks(['7', '8', '9', '10', 'J', 'Q', 'K', 'A']);
+    const EUCHRE_RANKS  = frRanks(['9', '10', 'J', 'Q', 'K', 'A']);
+    // Spanish: As (1), 2-7 (and 8, 9 in the 48-card deck), Sota (10), Caballo (11), Rey (12)
+    // The big number shows the letter (A, J, Q, K) for the court cards and
+    // aces, so every value is about the same width; the name is shown below.
+    const COURT_FACE = { As: 'A', Sota: 'J', Caballo: 'Q', Rey: 'K', Asso: 'A', Fante: 'J', Cavallo: 'Q', Re: 'K' };
+    const esRanks = (withEightNine) => [['As', '1'], ['2', '2'], ['3', '3'], ['4', '4'], ['5', '5'], ['6', '6'], ['7', '7']]
+      .concat(withEightNine ? [['8', '8'], ['9', '9']] : [])
+      .concat([['Sota', '10'], ['Caballo', '11'], ['Rey', '12']])
+      .map(([big, short]) => ({ big, short, name: big, face: COURT_FACE[big] || big }));
+    // Italian: Asso (1), 2-7, Fante (8), Cavallo (9), Re (10)
+    const IT_RANKS = [['Asso', '1'], ['2', '2'], ['3', '3'], ['4', '4'], ['5', '5'], ['6', '6'], ['7', '7'],
+                      ['Fante', '8'], ['Cavallo', '9'], ['Re', '10']].map(([big, short]) => ({ big, short, name: big, face: COURT_FACE[big] || big }));
+
+    const FR_SUITS = [
+      { name: 'Spades',   icon: 'spade',   color: BLACK, glyph: '♠' },
+      { name: 'Hearts',   icon: 'heart',   color: RED,   glyph: '♥' },
+      { name: 'Diamonds', icon: 'diamond', color: RED,   glyph: '♦' },
+      { name: 'Clubs',    icon: 'club',    color: BLACK, glyph: '♣' }
+    ];
+    const ES_SUITS = [
+      { name: 'Oros',    icon: 'gold',  color: '#ffb830' },
+      { name: 'Copas',   icon: 'cup',   color: RED },
+      { name: 'Espadas', icon: 'sword', color: '#4f8cff' },
+      { name: 'Bastos',  icon: 'baton', color: '#22d39b' }
+    ];
+    const IT_SUITS = [
+      { name: 'Denari',  icon: 'gold',  color: '#ffb830' },
+      { name: 'Coppe',   icon: 'cup',   color: RED },
+      { name: 'Spade',   icon: 'sword', color: '#4f8cff' },
+      { name: 'Bastoni', icon: 'baton', color: '#22d39b' }
+    ];
+
+    const JASS_RANKS = frRanks(['6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A']);
+
+    // Cards are numbered 1..N (suit by suit, then jokers), so every mode works
+    // unchanged. To add a deck, add an entry here and its key to DECK_GROUPS.
+    // copies: how many times each card appears; fixedJokers: jokers that come
+    // with the deck (0 = none, and the jokers button is disabled); bj: show
+    // blackjack values.
+    const CARD_DECKS = {
+      fr52: { menu: 'Standard 52',      title: 'Standard deck',      of: 'of', ranks: FR_RANKS,     suits: FR_SUITS },
+      es40: { menu: 'Spanish 40',       title: 'Baraja española',    of: 'de', ranks: esRanks(false), suits: ES_SUITS },
+      it40: { menu: 'Italian 40',       title: 'Carte italiane',     of: 'di', ranks: IT_RANKS,     suits: IT_SUITS },
+      es48: { menu: 'Spanish 48',       title: 'Baraja española',    of: 'de', ranks: esRanks(true),  suits: ES_SUITS },
+      pq32: { menu: 'Piquet / Skat 32', title: 'Piquet / Skat deck', of: 'of', ranks: PIQUET_RANKS, suits: FR_SUITS },
+      eu24: { menu: 'Euchre 24',        title: 'Euchre deck',        of: 'of', ranks: EUCHRE_RANKS, suits: FR_SUITS },
+      pn48: { menu: 'Pinochle 48',      title: 'Pinochle deck',      of: 'of', ranks: EUCHRE_RANKS, suits: FR_SUITS, copies: 2 },
+      jd36: { menu: 'Jass / Durak 36',  title: 'Jass / Durak deck',  of: 'of', ranks: JASS_RANKS,   suits: FR_SUITS },
+      cn108: { menu: 'Canasta 108',     title: 'Canasta deck',       of: 'of', ranks: FR_RANKS,     suits: FR_SUITS, copies: 2, fixedJokers: 4 },
+      bj2: { menu: 'Blackjack, 2 decks', title: 'Blackjack shoe, 2 decks', of: 'of', ranks: FR_RANKS, suits: FR_SUITS, copies: 2, fixedJokers: 0, bj: true },
+      bj6: { menu: 'Blackjack, 6 decks', title: 'Blackjack shoe, 6 decks', of: 'of', ranks: FR_RANKS, suits: FR_SUITS, copies: 6, fixedJokers: 0, bj: true },
+      bj8: { menu: 'Blackjack, 8 decks', title: 'Blackjack shoe, 8 decks', of: 'of', ranks: FR_RANKS, suits: FR_SUITS, copies: 8, fixedJokers: 0, bj: true }
+    };
+    const DECK_GROUPS = [
+      { label: 'Standard, Spanish, Italian', ids: ['fr52', 'es40', 'it40', 'es48'] },
+      { label: 'Other card games',           ids: ['pq32', 'jd36', 'eu24', 'pn48', 'cn108'] },
+      { label: 'Blackjack shoes',            ids: ['bj2', 'bj6', 'bj8'] }
+    ];
+    const DECK_ORDER = DECK_GROUPS.flatMap(g => g.ids);
+
+    // Jokers in play: built into some decks, a toggle for the others
+    function deckJokers(id, toggle) {
+      const fixed = CARD_DECKS[id].fixedJokers;
+      return fixed !== undefined ? fixed : toggle;
+    }
+
+    // Blackjack value of a card, as text
+    function bjValue(card) {
+      const rk = card.rank.big;
+      if (rk === 'A') return '1 or 11';
+      return ['J', 'Q', 'K'].includes(rk) ? '10' : rk;
+    }
+    const JOKERS = [
+      { name: 'Red Joker',   color: RED },
+      { name: 'Black Joker', color: BLACK }
+    ];
+
+    function deckSize(c) {
+      const d = CARD_DECKS[c.deck];
+      return d.ranks.length * d.suits.length * (d.copies || 1) + (c.jokers || 0);
+    }
+
+    function cardInfo(n, c) {
+      const deck = CARD_DECKS[c.deck];
+      if (!deck || !Number.isInteger(n) || n < 1) return null;
+      const per = deck.ranks.length;
+      const suited = per * deck.suits.length;
+      const base = suited * (deck.copies || 1);
+      const i = n - 1;
+      if (i >= base) {
+        const j = i - base;
+        if (j >= (c.jokers || 0)) return null;
+        const jk = JOKERS[j % JOKERS.length];
+        return { deck, joker: true,
+                 suit: { name: jk.name, icon: 'star', color: jk.color },
+                 rank: { big: 'Joker', short: 'Jk', name: jk.name } };
+      }
+      const k = i % suited;   // a second copy (Pinochle) repeats the first
+      return { deck, suit: deck.suits[Math.floor(k / per)], rank: deck.ranks[k % per] };
+    }
+
+    function cardName(card) {
+      return card.joker ? card.rank.name : `${card.rank.name} ${card.deck.of} ${card.suit.name}`;
+    }
+
+    function deckTitle(c) {
+      const d = CARD_DECKS[c.deck];
+      return `${d.title}${c.jokers ? ' + ' + c.jokers + ' jokers' : ''} (${deckSize(c)})`;
+    }
+
+    function suitIcon(suit, size) {
+      return `<svg class="suit-icon" width="${size}" height="${size}" viewBox="0 0 48 48" style="color:${suit.color};" aria-hidden="true">${SUIT_SHAPES[suit.icon]}</svg>`;
+    }
+
+    /* ---------- Formatting ---------- */
+    // The format settings are captured with each result (a "ctx"), so a stored
+    // shuffle still reads correctly after you switch presets.
+    function getFormatCtx() {
+      return { format: state.format, deck: state.cardDeck, jokers: deckJokers(state.cardDeck, state.jokers), wheel: state.wheel };
+    }
+
+    // Plain text: copy lists and the like. (Always call as formatValue(n, ctx)
+    // from an arrow function; never pass it straight to Array.map.)
+    function formatValue(n, c = getFormatCtx()) {
+      if (c.format === 'cards') {
+        const card = cardInfo(n, c);
+        if (card) return card.suit.glyph ? card.rank.short + card.suit.glyph : cardName(card);
+      }
+      if (c.format === 'roulette') {
+        return n === 37 ? '00' : String(n);
+      }
+      if (c.format === 'coin' && (n === 0 || n === 1)) {
+        return n === 0 ? 'Heads' : 'Tails';
+      }
+      if (c.format === 'hex') {
+        const sign = n < 0 ? '-' : '';
+        return sign + Math.abs(n).toString(16).toUpperCase();
+      }
+      if (c.format === 'alpha' && n >= 1 && n <= 26) {
+        return String.fromCharCode(64 + n);
+      }
+      return String(n);
+    }
+
+    // Short HTML for chips and history: cards get a colored suit symbol
+    function formatHtml(n, c = getFormatCtx()) {
+      if (c.format === 'roulette') return formatValue(n, c) + pocketIcon(n, '1em');
+      if (c.format === 'cards') {
+        const card = cardInfo(n, c);
+        if (card) return card.rank.short + suitIcon(card.suit, '1.05em');
+      }
+      return formatValue(n, c);
+    }
+
+    // The large central text: cards show only the rank (the suit goes below it)
+    function bigText(n, c = getFormatCtx()) {
+      if (c.format === 'cards') {
+        const card = cardInfo(n, c);
+        if (card) return card.rank.face || card.rank.big;
+      }
+      return formatValue(n, c);
+    }
+
+    function renderD6Pips(val, size = 46) {
+      const pipCoords = {
+        1: [[24, 24]],
+        2: [[14, 14], [34, 34]],
+        3: [[14, 14], [24, 24], [34, 34]],
+        4: [[14, 14], [34, 14], [14, 34], [34, 34]],
+        5: [[14, 14], [34, 14], [24, 24], [14, 34], [34, 34]],
+        6: [[14, 13], [34, 13], [14, 24], [34, 24], [14, 35], [34, 35]]
+      };
+      const pts = pipCoords[val];
+      if (!pts) return '';
+      const circles = pts.map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="3.6" fill="currentColor"/>`).join('');
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 48 48" style="color:var(--coral);">
+          <rect x="2" y="2" width="44" height="44" rx="10" fill="var(--chip-bg)" stroke="currentColor" stroke-width="2.5"/>
+          ${circles}
+        </svg>
+      `;
+    }
+
+    // Built once; updatePresets() only toggles classes (rebuilding on every
+    // roll was wasteful and dropped keyboard focus)
+    function renderPresets() {
+      el.presetsBar.innerHTML = '';
+      PRESETS.forEach(p => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'preset-pill';
+        btn.dataset.preset = p.id;
+        btn.style.setProperty('--preset-color', p.color);
+        btn.textContent = p.label;
+        btn.addEventListener('click', () => {
+          state.activePreset = p.id;
+          state.format = p.format;
+          el.inputLow.value = p.low;
+          el.inputHigh.value = p.high;
+          if (p.format === 'cards') syncCardRange();
+          if (p.format === 'roulette') syncRouletteRange();
+          resetDeck();
+          updateUI();
+        });
+        el.presetsBar.appendChild(btn);
+      });
+    }
+
+    function updatePresets() {
+      el.presetsBar.querySelectorAll('.preset-pill').forEach(btn => {
+        const on = btn.dataset.preset === state.activePreset;
+        btn.classList.toggle('active', on);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+
+    // Accepts "12", "1e3", "-5.7" (truncated to -5); clamps to ±MAX_ABS_VALUE so
+    // huge entries can no longer freeze the sampler.
+    function parseBound(str) {
+      const v = Math.trunc(Number(str));
+      if (!Number.isFinite(v)) return 0;
+      return Math.max(-MAX_ABS_VALUE, Math.min(MAX_ABS_VALUE, v));
+    }
+
+    function getNormalizedRange() {
+      const lo = parseBound(el.inputLow.value);
+      const hi = parseBound(el.inputHigh.value);
+      return lo <= hi ? { min: lo, max: hi } : { min: hi, max: lo };
+    }
+
+    function parseCount(str) {
+      const v = Math.trunc(Number(str));
+      if (!Number.isFinite(v)) return 1;
+      return Math.max(1, Math.min(MAX_DICE, v));
+    }
+
+    // Dice are only added up in Single mode with a numeric range. The count is
+    // also capped so the total always stays an exact integer.
+    function diceApply() {
+      return state.mode === 'single' && (state.format === 'num' || state.format === 'coin');
+    }
+
+    // ---- Loaded odds ----
+    const MAX_LOADED_FACES = 100;
+
+    function loadedKey() {
+      const { min, max } = getNormalizedRange();
+      return `${state.format}:${min}:${max}`;
+    }
+
+    function loadedActive() {
+      return !!state.loaded && diceApply();
+    }
+
+    function outcomeLabel(i) {
+      if (state.format === 'coin') return i === 0 ? 'Heads' : 'Tails';
+      return String(getNormalizedRange().min + i);
+    }
+
+    // One box: a number, a fraction such as 1/3, optionally followed by %
+    function parseBox(text) {
+      const t = text.trim().replace(/%$/, '').trim();
+      const m = /^(\d+\.?\d*|\.\d+)(?:\s*\/\s*(\d+\.?\d*|\.\d+))?$/.exec(t);
+      if (!m) return null;
+      if (m[2] !== undefined && parseFloat(m[2]) === 0) return null;
+      return m[2] === undefined ? parseFloat(m[1]) : parseFloat(m[1]) / parseFloat(m[2]);
+    }
+
+    function readLoadedBoxes() {
+      return Array.from(el.loadedGrid.querySelectorAll('input')).map(inp => inp.value);
+    }
+
+    // Checks every box and the total; enables Apply only when all is right
+    function checkLoadedInput() {
+      const texts = readLoadedBoxes();
+      let problem = '';
+      const vals = texts.map((t, i) => {
+        const v = parseBox(t);
+        if (v === null && !problem) {
+          problem = t.trim() === ''
+            ? `Fill in the box for ${outcomeLabel(i)}.`
+            : `“${t.trim()}” is not a number or a fraction (${outcomeLabel(i)}).`;
+        }
+        return v;
+      });
+      let res = { ok: false, cum: null };
+      if (problem) {
+        el.loadedTotal.textContent = '—';
+        el.loadedStatus.textContent = problem;
+      } else {
+        const sum = vals.reduce((a, b) => a + b, 0);
+        el.loadedTotal.textContent = Math.abs(sum - 100) <= 0.5 && sum > 1.5 ? `${+sum.toFixed(2)}%` : `${+sum.toFixed(3)}`;
+        if (Math.abs(sum - 1) <= 0.005 || Math.abs(sum - 100) <= 0.5) {
+          const exact = Math.abs(sum - 1) < 1e-9 || Math.abs(sum - 100) < 1e-7;
+          // Integer weights; the tiny rounding is far below anything visible
+          const cum = [];
+          let acc = 0;
+          for (const v of vals) { acc += Math.round(v / sum * 1e9); cum.push(acc); }
+          res = { ok: true, cum };
+          el.loadedStatus.textContent = exact ? '✓ Total is right.' : '✓ Total is right (evened out to 100%).';
+        } else {
+          el.loadedStatus.textContent = `The total is ${+sum.toFixed(3)}; it must be 1 (or 100%).`;
+        }
+      }
+      el.loadedStatus.className = 'loaded-status ' + (res.ok ? 'ok' : 'bad');
+      el.btnLoadedApply.disabled = !res.ok;
+      return res;
+    }
+
+    // One labeled box per outcome
+    function buildLoadedBoxes(n, values) {
+      el.loadedGrid.innerHTML = '';
+      for (let i = 0; i < n; i++) {
+        const label = document.createElement('label');
+        label.className = 'loaded-cell';
+        const name = document.createElement('span');
+        name.textContent = outcomeLabel(i);
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.inputMode = 'decimal';
+        input.autocomplete = 'off';
+        input.spellcheck = false;
+        input.setAttribute('aria-label', `Probability of ${outcomeLabel(i)}`);
+        input.value = values[i];
+        input.addEventListener('input', checkLoadedInput);
+        label.append(name, input);
+        el.loadedGrid.appendChild(label);
+      }
+    }
+
+    function fairValues(n) {
+      return Array(n).fill(`1/${n}`);
+    }
+
+    function openLoadedModal() {
+      const { min, max } = getNormalizedRange();
+      const n = max - min + 1;
+      const isCoin = state.format === 'coin';
+      el.loadedTitle.textContent = isCoin ? 'Loaded coin' : 'Loaded dice';
+      el.loadedInfo.textContent = isCoin
+        ? 'Probability of each side. Decimals, fractions such as 1/3, or percentages. The total must be 1 (or 100%).'
+        : `Probability of each value, from ${min.toLocaleString()} to ${max.toLocaleString()}. Decimals, fractions such as 1/3, or percentages. The total must be 1 (or 100%).`;
+      const sameRange = state.loadedKey === loadedKey();
+      buildLoadedBoxes(n, sameRange && state.loadedVals ? state.loadedVals : fairValues(n));
+      checkLoadedInput();
+      el.loadedModal.classList.add('open');
+      const first = el.loadedGrid.querySelector('input');
+      if (first) first.focus();
+    }
+
+    function onLoadedToggle() {
+      if (!diceApply()) return;
+      if (state.loaded) {
+        state.loaded = null;
+        showToast('Fair odds again');
+        updateUI();
+        return;
+      }
+      const { min, max } = getNormalizedRange();
+      if (max - min + 1 > MAX_LOADED_FACES) {
+        showToast(`Loaded odds work with up to ${MAX_LOADED_FACES} values`);
+        return;
+      }
+      openLoadedModal();
+    }
+
+    function applyLoaded() {
+      const res = checkLoadedInput();
+      if (!res.ok) return;
+      state.loaded = { key: loadedKey(), cum: res.cum };
+      state.loadedKey = state.loaded.key;
+      state.loadedVals = readLoadedBoxes();
+      el.loadedModal.classList.remove('open');
+      resetDeck();
+      updateUI();
+      showToast('Loaded odds on');
+    }
+
+    // Cards: the range is always the whole deck
+    function syncCardRange() {
+      el.inputLow.value = 1;
+      el.inputHigh.value = deckSize(getFormatCtx());
+    }
+
+    // Roulette: 0..36, with 37 standing for "00" on the American wheel
+    const RED_POCKETS = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
+    const POCKET_COLORS = { Red: '#e5243b', Black: '#14172b', Green: '#13a05b' };
+
+    function pocketColorName(n) {
+      if (n === 0 || n === 37) return 'Green';
+      return RED_POCKETS.has(n) ? 'Red' : 'Black';
+    }
+
+    function pocketIcon(n, size) {
+      return suitIcon({ icon: 'dot', color: POCKET_COLORS[pocketColorName(n)] }, size);
+    }
+
+    function pocketDetails(n) {
+      if (n === 0) return 'Green · Zero';
+      if (n === 37) return 'Green · Double zero';
+      return `${pocketColorName(n)} · ${n % 2 ? 'Odd' : 'Even'} · ${n <= 18 ? 'Low (1–18)' : 'High (19–36)'}`;
+    }
+
+    function syncRouletteRange() {
+      el.inputLow.value = 0;
+      el.inputHigh.value = state.wheel === 'us' ? 37 : 36;
+    }
+
+    function getDiceCount(min, max) {
+      if (!diceApply()) return 1;
+      const biggest = Math.max(Math.abs(min), Math.abs(max), 1);
+      const safe = Math.max(1, Math.floor(Number.MAX_SAFE_INTEGER / biggest));
+      return Math.min(parseCount(el.inputCount.value), safe);
+    }
+
+    function resetDeck() {
+      state.deck = [];
+      state.deckIndex = 0;
+    }
+
+    function updateUI() {
+      const { min, max } = getNormalizedRange();
+      const span = max - min + 1;
+      updatePresets();
+
+      // Loaded odds belong to one range; changing it drops them
+      if (state.loaded && state.loaded.key !== loadedKey()) state.loaded = null;
+
+      const count = getDiceCount(min, max);
+      if (state.format === 'alpha') {
+        el.rangeBadge.textContent = 'Alphabet (A – Z)';
+      } else if (state.format === 'hex') {
+        el.rangeBadge.textContent = 'Hex (0 – F)';
+      } else if (state.format === 'coin') {
+        el.rangeBadge.textContent = count > 1 ? `${count}×Coin (0 – ${count} tails)` : 'Coin (Heads / Tails)';
+      } else if (state.format === 'roulette') {
+        el.rangeBadge.textContent = state.wheel === 'us' ? 'American roulette (0, 00, 1 – 36)' : 'European roulette (0 – 36)';
+      } else if (state.format === 'cards') {
+        el.rangeBadge.textContent = deckTitle(getFormatCtx());
+      } else {
+        const matched = PRESETS.find(p => p.id === state.activePreset);
+        const lo = (min * count).toLocaleString();
+        const hi = (max * count).toLocaleString();
+        if (count > 1) {
+          el.rangeBadge.textContent = matched
+            ? `${count}×${matched.label} (${lo} – ${hi})`
+            : `${count} dice of ${min.toLocaleString()} – ${max.toLocaleString()} (${lo} – ${hi})`;
+        } else {
+          el.rangeBadge.textContent = matched
+            ? `${matched.label} (${min} – ${max})`
+            : `Range: ${min.toLocaleString()} – ${max.toLocaleString()}`;
+        }
+      }
+
+      if (loadedActive()) el.rangeBadge.textContent += ' · loaded';
+
+      // Cards and roulette swap the dice row for their own picker
+      const isCards = state.format === 'cards';
+      const isRoulette = state.format === 'roulette';
+      el.diceRow.style.display = (isCards || isRoulette) ? 'none' : 'flex';
+      el.deckRow.style.display = (isCards || isRoulette) ? 'flex' : 'none';
+      el.selectDeck.style.display = isCards ? '' : 'none';
+      el.btnJokers.style.display = isCards ? '' : 'none';
+      el.selectWheel.style.display = isRoulette ? '' : 'none';
+      el.selectDeck.value = state.cardDeck;
+      el.selectWheel.value = state.wheel;
+      const fixedJokers = CARD_DECKS[state.cardDeck].fixedJokers;
+      el.btnJokers.disabled = fixedJokers !== undefined;
+      el.btnJokers.textContent = fixedJokers === undefined ? '+ 2 Jokers'
+        : (fixedJokers ? `${fixedJokers} Jokers incl.` : 'No jokers');
+      const jokersOn = fixedJokers !== undefined ? fixedJokers > 0 : state.jokers > 0;
+      el.btnJokers.setAttribute('aria-pressed', jokersOn ? 'true' : 'false');
+
+      const diceActive = diceApply();
+      el.diceRow.classList.toggle('disabled', !diceActive);
+      el.inputCount.disabled = !diceActive;
+      el.btnDiceMinus.disabled = !diceActive;
+      el.btnDicePlus.disabled = !diceActive;
+      el.btnLoaded.disabled = !diceActive;
+      el.btnLoaded.setAttribute('aria-pressed', loadedActive() ? 'true' : 'false');
+      el.diceLabel.textContent = state.format === 'coin' ? 'Coins to add up' : 'Dice to add up';
+      el.diceHint.textContent = !diceActive
+        ? (state.mode !== 'single' ? 'Single mode only' : 'Numbers and coins only')
+        : (state.format === 'coin' ? 'Heads = 0, Tails = 1' : '');
+
+      el.deckControls.style.display = state.mode === 'deck' ? 'inline-flex' : 'none';
+      el.singleDisplay.style.display = state.mode === 'shuffle' ? 'none' : 'flex';
+      el.shufflePanel.classList.toggle('visible', state.mode === 'shuffle');
+
+      el.btnRoll.classList.remove('mode-deck', 'mode-shuffle');
+      if (state.mode === 'single') {
+        el.btnRoll.textContent = 'ROLL';
+      } else if (state.mode === 'shuffle') {
+        el.btnRoll.textContent = 'SHUFFLE ALL';
+        el.btnRoll.classList.add('mode-shuffle');
+      } else {
+        el.btnRoll.classList.add('mode-deck');
+        const drawnCount = state.deckIndex;
+        el.deckProgress.textContent = `${drawnCount} / ${span.toLocaleString()} drawn`;
+        el.btnRoll.textContent = (state.deck.length > 0 && state.deckIndex >= state.deck.length)
+          ? 'RESHUFFLE & DRAW'
+          : 'DRAW';
+      }
+
+      if ((state.mode === 'shuffle' || state.mode === 'deck') && span > MAX_SHUFFLE_ITEMS) {
+        el.warningBanner.textContent = `Range has ${span.toLocaleString()} items. Max for ${state.mode === 'shuffle' ? 'Shuffle All' : 'Deck'} is ${MAX_SHUFFLE_ITEMS.toLocaleString()}.`;
+        el.warningBanner.classList.add('visible');
+      } else {
+        el.warningBanner.classList.remove('visible');
+      }
+
+      const isSeeded = CryptoEngine.isSeeded();
+      el.modeStatusPill.className = 'mode-status-pill ' + (isSeeded ? 'seeded' : 'random');
+      el.modeStatusPill.textContent = isSeeded ? '● Seeded · Reproducible' : '● True Random';
+      el.btnClearSeed.style.display = isSeeded ? 'inline-flex' : 'none';
+      el.btnResetStream.style.display = isSeeded ? 'inline-flex' : 'none';
+      el.seedDrawIndex.textContent = isSeeded ? `Draw #${CryptoEngine.getDrawIndex()}` : 'Off';
+    }
+
+    function renderHistory() {
+      if (state.history.length === 0) {
+        el.historyList.innerHTML = '<span style="font-size:0.8rem;color:var(--text-muted);">No rolls yet</span>';
+        return;
+      }
+      // Shuffles carry their list, so they become buttons that reopen it
+      el.historyList.innerHTML = state.history
+        .map((item, i) => item.shuffle
+          ? `<button type="button" class="history-chip clickable" data-hist="${i}" title="Tap to view this shuffle">${item.html}</button>`
+          : `<span class="history-chip">${item.html}</span>`)
+        .join('');
+    }
+
+    function pushHistory(entry) {
+      state.history.unshift(entry);
+      if (state.history.length > 15) state.history.pop();
+      renderHistory();
+    }
+
+    // Automatic entropy collection: every touch, drag, and key press feeds the
+    // pool in the background. Nothing for the user to do.
+    function collectPointer(e) {
+      if (!CryptoEngine.isSeeded()) {
+        CryptoEngine.addEntropy(e.clientX, e.clientY, e.timeStamp + (e.pressure || 0));
+      }
+    }
+    window.addEventListener('pointerdown', collectPointer, { passive: true });
+    window.addEventListener('pointermove', collectPointer, { passive: true });
+    window.addEventListener('pointerup', collectPointer, { passive: true });
+
+    window.addEventListener('keydown', (e) => {
+      if (!CryptoEngine.isSeeded()) {
+        CryptoEngine.addEntropy(e.keyCode || 1, e.timeStamp, e.repeat ? 1 : 0);
+      }
+    }, { passive: true });
+
+    /* =========================================================================
+       7. ROLL / SHUFFLE / DECK EXECUTION
+       ========================================================================= */
+    // Text in the big display. Court-card names are too wide for the huge digits.
+    function setBigText(text, c) {
+      el.bigNumber.textContent = text;
+      el.bigNumber.classList.toggle('wordy', !!c && c.format === 'cards' && text.length > 2);
+    }
+
+    function dieLabel(min, max) {
+      const m = PRESETS.find(p => p.format === 'num' && p.low === min && p.high === max);
+      return m ? m.label : `${min}–${max}`;
+    }
+
+    // Under the big number: a card's suit, a d6 face, or one face per d6 rolled
+    function rollVisual(roll, c) {
+      if (c.format === 'roulette') return pocketIcon(roll.value, 46);
+      if (c.format === 'cards') {
+        const card = cardInfo(roll.value, c);
+        return card ? suitIcon(card.suit, 46) : '';
+      }
+      if (c.format !== 'num' || roll.dieMin !== 1 || roll.dieMax !== 6) return '';
+      if (!roll.dice) return renderD6Pips(roll.value, 46);
+      if (roll.dice.length <= 6) return roll.dice.map(v => renderD6Pips(v, 38)).join('');
+      return '';
+    }
+
+    function rollSubtext(roll, c) {
+      if (roll.coins) {
+        const tails = roll.value;
+        const heads = roll.dice.length - tails;
+        const seq = roll.dice.length <= 12 ? roll.dice.map(v => (v === 0 ? 'H' : 'T')).join(' ') + ' · ' : '';
+        const seeded = CryptoEngine.isSeeded() ? ` · Seeded Draw #${CryptoEngine.getDrawIndex()}` : '';
+        return `${seq}${heads} ${heads === 1 ? 'head' : 'heads'}, ${tails} ${tails === 1 ? 'tail' : 'tails'}${seeded}`;
+      }
+      if (c.format === 'roulette') return pocketDetails(roll.value);
+      if (c.format === 'cards') {
+        const card = cardInfo(roll.value, c);
+        let text = card ? cardName(card) : '';
+        if (card && card.deck.bj) text += ` · worth ${bjValue(card)}`;
+        return roll.deckComplete ? `${text} · 🎉 Deck complete!` : text;
+      }
+      if (roll.deckComplete) return '🎉 Deck complete! Tap Draw to reshuffle.';
+      if (state.mode === 'deck') return `Card ${state.deckIndex} of ${state.deck.length.toLocaleString()}`;
+      if (c.format === 'coin') return '🪙 Coin flip';
+      if (c.format === 'alpha') return `Letter #${roll.value} of 26`;
+      if (c.format === 'hex') return `Decimal: ${roll.value}`;
+      const parts = [];
+      if (roll.dice) {
+        parts.push(roll.dice.length <= 12
+          ? roll.dice.map(v => (v < 0 ? `(${v})` : String(v))).join(' + ')
+          : `${roll.dice.length} dice`);
+      }
+      if (CryptoEngine.isSeeded()) parts.push(`Seeded Draw #${CryptoEngine.getDrawIndex()}`);
+      return parts.join(' · ');
+    }
+
+    function historyEntry(roll, c) {
+      if (roll.coins) {
+        return { html: `${roll.dice.length - roll.value}H/${roll.value}T` };
+      }
+      if (c.format === 'num' && roll.dice) {
+        // A few dice: show each one (e.g. 7 (3+4)); many dice: just how many
+        const detail = roll.dice.length <= 4
+          ? roll.dice.map(v => (v < 0 ? `(${v})` : String(v))).join('+')
+          : `${roll.dice.length}×${dieLabel(roll.dieMin, roll.dieMax)}`;
+        return { html: `${roll.value} (${detail})` };
+      }
+      return { html: formatHtml(roll.value, c) };
+    }
+
+    // A "roll" is { value, min, max, dice, dieMin, dieMax, deckComplete, ctx }.
+    // value/min/max describe the total; dice lists each die when several are rolled.
+    function displayLandedValue(roll) {
+      const c = roll.ctx;
+      el.bigNumber.classList.remove('rolling');
+      setBigText(bigText(roll.value, c), c);
+      el.bigNumber.classList.remove('pop');
+      void el.bigNumber.offsetWidth;
+      el.bigNumber.classList.add('pop');
+
+      const visual = rollVisual(roll, c);
+      if (visual) {
+        el.d6PipsWrap.innerHTML = visual;
+        el.d6PipsWrap.classList.add('visible');
+      } else {
+        el.d6PipsWrap.classList.remove('visible');
+      }
+
+      el.resultSubtext.textContent = rollSubtext(roll, c);
+
+      const isMaxRoll = c.format !== 'cards' && c.format !== 'roulette' && roll.max > roll.min && roll.value === roll.max && roll.max >= 6;
+      const celebrate = isMaxRoll || roll.deckComplete;
+
+      if (state.animated) {
+        const rect = el.bigNumber.getBoundingClientRect();
+        Confetti.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, celebrate ? 42 : 20);
+      }
+      SoundFX.playLand(celebrate);
+      pushHistory(historyEntry(roll, c));
+      updateUI();
+    }
+
+    function runRollAnimation(roll) {
+      if (!state.animated) {
+        displayLandedValue(roll);
+        state.isRolling = false;
+        return;
+      }
+
+      const c = roll.ctx;
+      const steps = 10;
+      let currentStep = 0;
+      el.bigNumber.classList.add('rolling');
+      // Keep the picture (suit, pips) on screen and rolling with the number,
+      // so the layout doesn't jump when the result lands.
+      const keepVisual = rollVisual(roll, c) !== '';
+      el.d6PipsWrap.classList.toggle('visible', keepVisual);
+
+      // A made-up roll for the animation, in the same shape as the real one
+      function fakeRoll() {
+        const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+        if (roll.dice) {
+          const dice = roll.dice.map(() => rnd(roll.dieMin, roll.dieMax));
+          const value = roll.coins
+            ? dice.reduce((a, v) => a + (v === 1 ? 1 : 0), 0)
+            : dice.reduce((a, v) => a + v, 0);
+          return { ...roll, value, dice };
+        }
+        return { ...roll, value: rnd(roll.min, roll.max), dice: null };
+      }
+
+      function tick() {
+        currentStep++;
+        if (currentStep >= steps) {
+          displayLandedValue(roll);
+          state.isRolling = false;
+          return;
+        }
+        const shown = fakeRoll();
+        const fake = shown.value;
+        setBigText(bigText(fake, c), c);
+        if (keepVisual) el.d6PipsWrap.innerHTML = rollVisual(shown, c);
+        SoundFX.playTick(0.85 + (currentStep / steps) * 0.45);
+        const delay = 22 + Math.pow(currentStep, 1.55) * 2.1;
+        setTimeout(tick, delay);
+      }
+      tick();
+    }
+
+    function handlePrimaryAction() {
+      if (state.isRolling) return;
+      const { min, max } = getNormalizedRange();
+      const span = max - min + 1;
+
+      if (navigator.vibrate) {
+        try { navigator.vibrate(15); } catch (_) {}
+      }
+
+      if (!CryptoEngine.isSeeded()) {
+        CryptoEngine.addEntropy(performance.now(), min, max);
+      }
+
+      if (state.mode === 'single') {
+        state.isRolling = true;
+        const count = getDiceCount(min, max);
+        const dice = loadedActive()
+          ? CryptoEngine.rollWeighted(min, state.loaded.cum, count)
+          : CryptoEngine.rollDice(min, max, count);
+        if (state.format === 'coin' && count > 1) {
+          // Several coins: Heads = 0, Tails = 1, so the total is the number of tails.
+          const tails = dice.reduce((sum, v) => sum + v, 0);
+          runRollAnimation({
+            value: tails, min: 0, max: count, dice, coins: true,
+            dieMin: min, dieMax: max, deckComplete: false, ctx: { format: 'num' }
+          });
+        } else {
+          const total = dice.reduce((sum, v) => sum + v, 0);
+          runRollAnimation({
+            value: total, min: min * count, max: max * count,
+            dice: count > 1 ? dice : null, dieMin: min, dieMax: max,
+            deckComplete: false, ctx: getFormatCtx()
+          });
+        }
+      } else if (state.mode === 'shuffle') {
+        if (span > MAX_SHUFFLE_ITEMS) {
+          showToast(`Max ${MAX_SHUFFLE_ITEMS.toLocaleString()} items for Shuffle All`);
+          return;
+        }
+        state.isRolling = true;
+        const list = CryptoEngine.shuffleRange(min, max);
+        const c = getFormatCtx();
+        state.lastShuffle = { list, ctx: c };
+        el.shuffleCountLabel.textContent = `${list.length.toLocaleString()} items shuffled`;
+        fillShuffleGrid(el.shuffleGrid, list, c);
+        SoundFX.playLand(true);
+        if (state.animated) {
+          const rect = el.shuffleGrid.getBoundingClientRect();
+          Confetti.burst(rect.left + rect.width / 2, rect.top + 40, 28);
+        }
+        pushHistory({
+          html: (c.format === 'alpha' ? 'Shuffle(A–Z)' : `Shuffle(${span})`) + ' ›',
+          shuffle: { list, ctx: c, time: Date.now(), desc: el.rangeBadge.textContent }
+        });
+        updateUI();
+        state.isRolling = false;
+      } else if (state.mode === 'deck') {
+        if (span > MAX_SHUFFLE_ITEMS) {
+          showToast(`Max ${MAX_SHUFFLE_ITEMS.toLocaleString()} items for Deck`);
+          return;
+        }
+        state.isRolling = true;
+        if (state.deck.length === 0 || state.deckIndex >= state.deck.length) {
+          state.deck = CryptoEngine.shuffleRange(min, max);
+          state.deckIndex = 0;
+        }
+        const drawn = state.deck[state.deckIndex++];
+        const isComplete = state.deckIndex >= state.deck.length;
+        runRollAnimation({
+          value: drawn, min, max, dice: null, dieMin: min, dieMax: max,
+          deckComplete: isComplete, ctx: getFormatCtx()
+        });
+      }
+    }
+
+    // Fills a grid with one chip per item (used by the main panel and the History popup)
+    function fillShuffleGrid(gridEl, list, c) {
+      const frag = document.createDocumentFragment();
+      const displayLimit = Math.min(list.length, 1500);
+      for (let i = 0; i < displayLimit; i++) {
+        const chip = document.createElement('div');
+        chip.className = 'shuffle-chip';
+        chip.innerHTML = `<span class="idx">#${i + 1}</span>${formatHtml(list[i], c)}`;
+        frag.appendChild(chip);
+      }
+      if (list.length > displayLimit) {
+        const more = document.createElement('div');
+        more.className = 'shuffle-chip';
+        more.style.gridColumn = '1 / -1';
+        more.textContent = `+ ${(list.length - displayLimit).toLocaleString()} more (use Copy List to export all)`;
+        frag.appendChild(more);
+      }
+      gridEl.innerHTML = '';
+      gridEl.appendChild(frag);
+    }
+
+    function listToText(shuffle) {
+      return shuffle.list.map(v => formatValue(v, shuffle.ctx)).join(', ');
+    }
+
+    let openedShuffle = null;
+    function openShuffleModal(sh) {
+      openedShuffle = sh;
+      el.shuffleModalTitle.textContent = `Shuffle: ${sh.desc}`;
+      const time = new Date(sh.time).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' });
+      el.shuffleModalInfo.textContent = `${sh.list.length.toLocaleString()} items · ${time}`;
+      fillShuffleGrid(el.shuffleModalGrid, sh.list, sh.ctx);
+      el.shuffleModalGrid.scrollTop = 0;
+      el.shuffleModal.classList.add('open');
+    }
+
+    function closeModals() {
+      el.helpModal.classList.remove('open');
+      el.shuffleModal.classList.remove('open');
+      el.loadedModal.classList.remove('open');
+    }
+
+    function copyText(text) {
+      if (!text) { showToast('Shuffle first to copy!'); return; }
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast('Copied list to clipboard!'))
+          .catch(() => legacyCopy(text));
+        return;
+      }
+      legacyCopy(text);
+    }
+
+    function legacyCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '0';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        ta.setSelectionRange(0, text.length);
+        const ok = document.execCommand('copy');
+        showToast(ok ? 'Copied list to clipboard!' : 'Copy failed — please select manually');
+      } catch (_) {
+        showToast('Copy failed — please select manually');
+      }
+      document.body.removeChild(ta);
+    }
+
+    /* =========================================================================
+       8. EVENT LISTENERS & MODALS
+       ========================================================================= */
+    el.btnRoll.addEventListener('click', handlePrimaryAction);
+
+    // Spacebar shortcut. Skipped while typing, while the help is open, or when
+    // a button has focus (Space then "clicks" that button natively; before, a
+    // focused ROLL button rolled twice in Instant and Shuffle modes).
+    function isTypingOrModalOpen() {
+      const tag = document.activeElement ? document.activeElement.tagName : '';
+      return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' ||
+        tag === 'BUTTON' || tag === 'A' ||
+        el.helpModal.classList.contains('open') ||
+        el.shuffleModal.classList.contains('open') ||
+        el.loadedModal.classList.contains('open');
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Escape') {
+        closeModals();
+        return;
+      }
+      if (e.code === 'Space' && !isTypingOrModalOpen()) {
+        e.preventDefault();
+        el.btnRoll.classList.add('pressed');
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.code === 'Space' && !isTypingOrModalOpen()) {
+        e.preventDefault();
+        el.btnRoll.classList.remove('pressed');
+        handlePrimaryAction();
+      }
+    });
+
+    // Header Toggles
+    function applyTheme(index, notify = false) {
+      state.themeIndex = (index + THEMES.length) % THEMES.length;
+      const t = THEMES[state.themeIndex];
+      document.documentElement.setAttribute('data-theme', t.id);
+      if (el.metaThemeColor) el.metaThemeColor.setAttribute('content', t.themeColor);
+      el.themeIcon.textContent = t.icon;
+      el.themeLabel.textContent = t.label;
+      el.btnTheme.title = `Switch Theme (${t.name})`;
+      try { localStorage.setItem('simple-dice-theme', t.id); } catch (_) {}
+      if (notify) showToast(`Theme: ${t.name}`);
+    }
+
+    el.btnTheme.addEventListener('click', () => {
+      applyTheme(state.themeIndex + 1, true);
+    });
+
+    function savePref(key, value) {
+      try { localStorage.setItem(key, value); } catch (_) {}
+    }
+
+    function applyAnimated(on) {
+      state.animated = on;
+      el.btnAnim.classList.toggle('active', on);
+      el.animIcon.textContent = on ? '✨' : '⚡';
+      el.animLabel.textContent = on ? 'Animated' : 'Instant';
+    }
+
+    function applySound(on) {
+      SoundFX.setEnabled(on);
+      el.btnSound.classList.toggle('active', on);
+      el.soundIcon.textContent = on ? '🔊' : '🔇';
+      el.soundLabel.textContent = on ? 'Sound' : 'Muted';
+    }
+
+    el.btnAnim.addEventListener('click', () => {
+      applyAnimated(!state.animated);
+      savePref('simple-dice-animated', state.animated ? '1' : '0');
+    });
+
+    el.btnSound.addEventListener('click', () => {
+      applySound(!SoundFX.isEnabled());
+      savePref('simple-dice-sound', SoundFX.isEnabled() ? '1' : '0');
+    });
+
+    el.btnHelp.addEventListener('click', () => {
+      el.helpModal.classList.add('open');
+    });
+
+    document.querySelectorAll('[data-close-modal]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById(btn.dataset.closeModal).classList.remove('open');
+      });
+    });
+
+    el.btnLoaded.addEventListener('click', onLoadedToggle);
+    el.btnLoadedApply.addEventListener('click', applyLoaded);
+    el.btnLoadedFair.addEventListener('click', () => {
+      const { min, max } = getNormalizedRange();
+      buildLoadedBoxes(max - min + 1, fairValues(max - min + 1));
+      checkLoadedInput();
+    });
+
+    // Keep dialogs clear of the on-screen keyboard: size them to the visible
+    // part of the screen, and bring a focused field into view.
+    function syncVisibleArea() {
+      const vv = window.visualViewport;
+      const root = document.documentElement.style;
+      root.setProperty('--vv-h', (vv ? vv.height : window.innerHeight) + 'px');
+      root.setProperty('--vv-top', (vv ? vv.offsetTop : 0) + 'px');
+    }
+    syncVisibleArea();
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', syncVisibleArea);
+      window.visualViewport.addEventListener('scroll', syncVisibleArea);
+    }
+    window.addEventListener('resize', syncVisibleArea);
+    document.querySelectorAll('.modal-backdrop').forEach(m => {
+      m.addEventListener('focusin', (e) => {
+        const f = e.target;
+        if (!f.matches || !f.matches('input, textarea, select')) return;
+        // Wait for the keyboard to finish opening, then show the field
+        setTimeout(() => f.scrollIntoView({ block: 'center', behavior: 'smooth' }), 300);
+      });
+    });
+
+    [el.helpModal, el.shuffleModal, el.loadedModal].forEach(modal => {
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) modal.classList.remove('open');
+      });
+    });
+
+    // Manual Low/High edits switch back to standard numeric mode
+    function onManualRangeEdit() {
+      state.format = 'num';
+      const { min, max } = getNormalizedRange();
+      const matched = PRESETS.find(p => p.format === 'num' && p.low === min && p.high === max);
+      state.activePreset = matched ? matched.id : null;
+      resetDeck();
+      updateUI();
+    }
+    el.inputLow.addEventListener('input', onManualRangeEdit);
+    el.inputHigh.addEventListener('input', onManualRangeEdit);
+
+    // Card deck picker (the choice is remembered between visits)
+    DECK_GROUPS.forEach(group => {
+      const og = document.createElement('optgroup');
+      og.label = group.label;
+      group.ids.forEach(id => {
+        const opt = document.createElement('option');
+        opt.value = id;
+        opt.textContent = CARD_DECKS[id].menu;
+        og.appendChild(opt);
+      });
+      el.selectDeck.appendChild(og);
+    });
+
+    function afterDeckChange() {
+      syncCardRange();
+      resetDeck();
+      el.resultSubtext.textContent = '';
+      updateUI();
+    }
+
+    el.selectDeck.addEventListener('change', () => {
+      state.cardDeck = el.selectDeck.value;
+      savePref('simple-dice-deck', state.cardDeck);
+      afterDeckChange();
+    });
+
+    el.btnJokers.addEventListener('click', () => {
+      state.jokers = state.jokers ? 0 : 2;
+      savePref('simple-dice-jokers', String(state.jokers));
+      afterDeckChange();
+    });
+
+    el.selectWheel.addEventListener('change', () => {
+      state.wheel = el.selectWheel.value === 'us' ? 'us' : 'eu';
+      savePref('simple-dice-wheel', state.wheel);
+      syncRouletteRange();
+      resetDeck();
+      el.resultSubtext.textContent = '';
+      updateUI();
+    });
+
+    // Number of dice: typing, the − / + buttons, and tidying up on leave
+    function normalizeCountField() {
+      const { min, max } = getNormalizedRange();
+      const want = parseCount(el.inputCount.value);
+      const biggest = Math.max(Math.abs(min), Math.abs(max), 1);
+      const safe = Math.max(1, Math.floor(Number.MAX_SAFE_INTEGER / biggest));
+      const used = Math.min(want, safe);
+      if (used < want) showToast(`Max ${used} dice for that range`);
+      el.inputCount.value = used;
+      updateUI();
+    }
+    el.inputCount.addEventListener('input', updateUI);
+    el.inputCount.addEventListener('change', normalizeCountField);
+    el.btnDiceMinus.addEventListener('click', () => {
+      el.inputCount.value = parseCount(el.inputCount.value) - 1;
+      normalizeCountField();
+    });
+    el.btnDicePlus.addEventListener('click', () => {
+      el.inputCount.value = parseCount(el.inputCount.value) + 1;
+      normalizeCountField();
+    });
+
+    // When the user leaves a field, show the value actually used
+    [el.inputLow, el.inputHigh].forEach(input => {
+      input.addEventListener('change', () => {
+        const used = parseBound(input.value);
+        if (String(used) !== input.value.trim()) {
+          input.value = used;
+          if (Math.abs(used) === MAX_ABS_VALUE) showToast('Limit is ±1,000,000,000,000,000');
+          onManualRangeEdit();
+        }
+        normalizeCountField();
+      });
+    });
+
+    // Mode Segmented Control
+    el.segBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        el.segBtns.forEach(b => {
+          b.classList.remove('active');
+          b.setAttribute('aria-pressed', 'false');
+        });
+        btn.classList.add('active');
+        btn.setAttribute('aria-pressed', 'true');
+        state.mode = btn.dataset.mode;
+        updateUI();
+      });
+    });
+
+    // Deck Reshuffle
+    el.btnReshuffle.addEventListener('click', () => {
+      resetDeck();
+      setBigText('—');
+      el.d6PipsWrap.classList.remove('visible');
+      el.resultSubtext.textContent = 'Deck reshuffled — ready to draw';
+      updateUI();
+      showToast('Deck reshuffled!');
+    });
+
+    // Copy Shuffle List
+    el.btnCopyList.addEventListener('click', () => {
+      copyText(state.lastShuffle ? listToText(state.lastShuffle) : '');
+    });
+
+    // Stored shuffles from History
+    el.historyList.addEventListener('click', (e) => {
+      const chip = e.target.closest('[data-hist]');
+      if (!chip) return;
+      const item = state.history[Number(chip.dataset.hist)];
+      if (item && item.shuffle) openShuffleModal(item.shuffle);
+    });
+    el.btnModalCopy.addEventListener('click', () => {
+      copyText(openedShuffle ? listToText(openedShuffle) : '');
+    });
+
+    // Clear History
+    el.btnClearHistory.addEventListener('click', () => {
+      state.history = [];
+      renderHistory();
+    });
+
+    // Seed Controls
+    // Any change of seed starts a fresh sequence, so clear the old result labels
+    function onSeedChanged() {
+      resetDeck();
+      el.resultSubtext.textContent = '';
+      updateUI();
+    }
+
+    el.inputSeed.addEventListener('input', () => {
+      CryptoEngine.setSeed(el.inputSeed.value);
+      onSeedChanged();
+    });
+
+    el.btnGenSeed.addEventListener('click', () => {
+      const words = ['aurora', 'comet', 'velvet', 'prism', 'cobalt', 'ember', 'nebula', 'quartz', 'zephyr', 'lunar'];
+      const bytes = new Uint8Array(4);
+      window.crypto.getRandomValues(bytes);
+      const w1 = words[bytes[0] % words.length];
+      const w2 = words[bytes[1] % words.length];
+      const hex = ((bytes[2] << 8) | bytes[3]).toString(16).padStart(4, '0');
+      el.inputSeed.value = `${w1}-${w2}-${hex}`;
+      CryptoEngine.setSeed(el.inputSeed.value);
+      onSeedChanged();
+      showToast('Random seed applied!');
+    });
+
+    el.btnResetStream.addEventListener('click', () => {
+      CryptoEngine.resetStream();
+      onSeedChanged();
+      showToast('Seed stream reset to Draw #0');
+    });
+
+    el.btnClearSeed.addEventListener('click', () => {
+      el.inputSeed.value = '';
+      CryptoEngine.setSeed('');
+      onSeedChanged();
+      showToast('Returned to True Random mode');
+    });
+
+    // Initial Boot
+    try {
+      // "dark" (the removed Cosmic Dark theme) now means Arcade Neon
+      let savedTheme = localStorage.getItem('simple-dice-theme');
+      if (savedTheme === 'dark') savedTheme = 'neon';
+      const savedIdx = THEMES.findIndex(t => t.id === savedTheme);
+      applyTheme(savedIdx >= 0 ? savedIdx : 0, false);
+    } catch (_) {
+      applyTheme(0, false);
+    }
+
+    let savedAnim = null, savedSound = null;
+    try {
+      savedAnim = localStorage.getItem('simple-dice-animated');
+      savedSound = localStorage.getItem('simple-dice-sound');
+    } catch (_) {}
+    const prefersReducedMotion = window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    applyAnimated(savedAnim !== null ? savedAnim === '1' : !prefersReducedMotion);
+    applySound(savedSound !== null ? savedSound === '1' : true);
+
+    let savedDeck = null, savedJokers = null;
+    try {
+      savedDeck = localStorage.getItem('simple-dice-deck');
+      savedJokers = localStorage.getItem('simple-dice-jokers');
+    } catch (_) {}
+    if (DECK_ORDER.includes(savedDeck)) state.cardDeck = savedDeck;
+    state.jokers = savedJokers === '2' ? 2 : 0;
+    try { if (localStorage.getItem('simple-dice-wheel') === 'us') state.wheel = 'us'; } catch (_) {}
+
+    renderPresets();
+    updateUI();
+
+    // Register Service Worker for offline use (needs https or localhost)
+    if ('serviceWorker' in navigator && window.isSecureContext) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
