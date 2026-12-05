@@ -546,7 +546,7 @@
     }
 
     .big-number {
-      font-size: clamp(3.8rem, 15vw, 6.8rem);
+      font-size: clamp(4.6rem, 20vw, 8.4rem);
       font-weight: 900;
       line-height: 1.05;
       letter-spacing: -0.04em;
@@ -977,7 +977,19 @@
       transition: opacity 0.2s ease;
     }
 
-    .dice-row.disabled { opacity: 0.45; }
+    /* Dim only the dice controls; the Edit faces button stays usable */
+    .dice-row.disabled .field-label,
+    .dice-row.disabled .dice-hint,
+    .dice-row.disabled .stepper { opacity: 0.45; }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .pill-row .loaded-pill { margin-top: 0; }
 
     .dice-label {
       display: flex;
@@ -1046,8 +1058,20 @@
 
     /* Court-card names (Caballo, Cavallo...) need a smaller size than digits */
     .big-number.wordy {
-      font-size: clamp(2.6rem, 11vw, 4.6rem);
+      font-size: clamp(3.2rem, 14vw, 5.8rem);
       line-height: 1.3;
+    }
+
+    /* Custom faces with long names */
+    .big-number.long {
+      font-size: clamp(2.2rem, 10vw, 3.8rem);
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      /* Reserve two lines so the display doesn't jump while rolling */
+      min-height: 2.5em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     /* A fade at the right edge hints that the preset row scrolls on phones */
@@ -1127,6 +1151,13 @@
       align-self: flex-start;
     }
 
+    #faces-text {
+      min-height: 150px;
+      max-height: 40dvh;
+      resize: vertical;
+      line-height: 1.4;
+    }
+
     .loaded-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
@@ -1143,6 +1174,9 @@
     }
 
     .loaded-cell span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
       font-size: 0.72rem;
       font-weight: 700;
       text-transform: uppercase;
@@ -1264,7 +1298,10 @@
         <div class="dice-label">
           <label class="field-label" id="dice-label" for="input-count">Dice to add up</label>
           <span class="dice-hint" id="dice-hint"></span>
-          <button id="btn-loaded" class="toggle-pill loaded-pill" type="button" aria-pressed="false">⚖ Loaded odds</button>
+          <div class="pill-row">
+            <button id="btn-loaded" class="toggle-pill loaded-pill" type="button" aria-pressed="false">⚖ Loaded odds</button>
+            <button id="btn-faces" class="toggle-pill loaded-pill" type="button" style="display:none;">✎ Edit faces</button>
+          </div>
         </div>
         <div class="stepper">
           <button id="btn-dice-minus" type="button" aria-label="One fewer die">&minus;</button>
@@ -1280,6 +1317,10 @@
         <select id="select-wheel" aria-label="Roulette wheel" style="display:none;">
           <option value="eu">European · 0, 1–36</option>
           <option value="us">American · 0, 00, 1–36</option>
+        </select>
+        <select id="select-bingo" aria-label="Bingo setup" style="display:none;">
+          <option value="75">American 75-ball · B I N G O</option>
+          <option value="90">British 90-ball · 1–90</option>
         </select>
       </div>
     </section>
@@ -1389,6 +1430,20 @@
       </div>
 
       <div class="help-section">
+        <h3>Custom dice</h3>
+        <p>
+          Choose <strong>Custom</strong> and type your own faces, one per line (2 to 100, emoji work too). Use <strong>✎ Edit faces</strong> to change them; your list is remembered. Single mode picks a face, Deck deals every face once, and Shuffle All gives a random order. Faces can't be added, so with several dice the results are listed. Writing a name twice makes it twice as likely, and <strong>Loaded odds</strong> works with your faces too.
+        </p>
+      </div>
+
+      <div class="help-section">
+        <h3>Bingo</h3>
+        <p>
+          Choose <strong>Bingo</strong> and a setup: the <strong>American 75-ball</strong> game (columns B I N G O, 1–15, 16–30, 31–45, 46–60, 61–75) or the <strong>British 90-ball</strong> game (1–90). Bingo starts in <strong>Deck</strong> mode, so every ball is drawn once, and the result shows the column and how many balls are left. Switch to Single for independent draws. Your setup is remembered.
+        </p>
+      </div>
+
+      <div class="help-section">
         <h3>Loaded dice and coins</h3>
         <p>
           With a numeric range or the Coin preset in <strong>Single</strong> mode, turn on <strong>Loaded odds</strong>. A box appears for each outcome, labeled with its value (or Heads and Tails for a coin). Type its probability: a decimal (<em>0.25</em>), a fraction (<em>1/3</em>), or a percentage (<em>25%</em>). The <strong>Total</strong> at the bottom must be 1 (or 100%). Apply stays off until every box is filled in and the total is right. The odds apply to every die or coin you add up, work with a seed, and are limited to 100 outcomes. They are cleared when you change the range, and turned off with the same button.
@@ -1433,7 +1488,7 @@
       </div>
 
       <div class="copyright-footer">
-        Simple Dice v1.12 &middot; &copy; 2026 Francisco Ruiz. Released under the GNU General Public License v3.0 or later (GPL-3.0-or-later).
+        Simple Dice v1.16 &middot; &copy; 2026 Francisco Ruiz. Released under the GNU General Public License v3.0 or later (GPL-3.0-or-later).
       </div>
     </div>
   </div>
@@ -1450,6 +1505,22 @@
         <button id="btn-modal-copy" class="mini-btn" type="button">📋 Copy List</button>
       </div>
       <div class="shuffle-grid" id="shuffle-modal-grid"></div>
+    </div>
+  </div>
+
+  <!-- CUSTOM FACES -->
+  <div id="faces-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="faces-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="faces-modal-title">Custom faces</h2>
+        <button class="modal-close" data-close-modal="faces-modal" type="button" aria-label="Close">×</button>
+      </div>
+      <p style="font-size:0.85rem;color:var(--text-secondary);">One face per line, from 2 to 100 faces. A name written twice comes up twice as often.</p>
+      <textarea id="faces-text" rows="6" autocomplete="off" autocapitalize="sentences" spellcheck="false" aria-label="Faces, one per line"></textarea>
+      <div id="faces-status" class="loaded-status" aria-live="polite"></div>
+      <div class="shuffle-toolbar">
+        <button id="btn-faces-apply" class="btn-secondary" type="button">Apply</button>
+      </div>
     </div>
   </div>
 
@@ -1928,7 +1999,9 @@
       { id: 'hex',   label: 'Hex',  low: 0, high: 15,  color: '#6366f1', format: 'hex'   },
       { id: 'alpha', label: 'A–Z',  low: 1, high: 26,  color: '#10b981', format: 'alpha' },
       { id: 'cards', label: 'Cards', low: 1, high: 52, color: '#0ea5e9', format: 'cards' },
-      { id: 'roulette', label: 'Roulette', low: 0, high: 36, color: '#e11d48', format: 'roulette' }
+      { id: 'roulette', label: 'Roulette', low: 0, high: 36, color: '#e11d48', format: 'roulette' },
+      { id: 'bingo', label: 'Bingo', low: 1, high: 75, color: '#f59e0b', format: 'bingo' },
+      { id: 'custom', label: 'Custom', low: 1, high: 2, color: '#eab308', format: 'custom' }
     ];
 
     const MAX_SHUFFLE_ITEMS = 10000;
@@ -1948,7 +2021,9 @@
       jokers: 0,            // 0 or 2 jokers added to the deck
       loaded: null,         // { key, cum, text } when loaded odds are on
       loadedVals: null,     // last odds typed, to edit again
+      faces: [],            // names of the custom faces
       wheel: 'eu',          // 'eu' (0-36) or 'us' (0, 00, 1-36); 37 stands for 00
+      bingo: '75',          // '75' (American, B-I-N-G-O) or '90' (British, numbers only)
       activePreset: 'd6',
       animated: true,
       isRolling: false,
@@ -1979,6 +2054,11 @@
       selectDeck: document.getElementById('select-deck'),
       btnJokers: document.getElementById('btn-jokers'),
       btnLoaded: document.getElementById('btn-loaded'),
+      btnFaces: document.getElementById('btn-faces'),
+      facesModal: document.getElementById('faces-modal'),
+      facesText: document.getElementById('faces-text'),
+      facesStatus: document.getElementById('faces-status'),
+      btnFacesApply: document.getElementById('btn-faces-apply'),
       loadedModal: document.getElementById('loaded-modal'),
       loadedTitle: document.getElementById('loaded-modal-title'),
       loadedInfo: document.getElementById('loaded-modal-info'),
@@ -1988,6 +2068,7 @@
       btnLoadedApply: document.getElementById('btn-loaded-apply'),
       btnLoadedFair: document.getElementById('btn-loaded-fair'),
       selectWheel: document.getElementById('select-wheel'),
+      selectBingo: document.getElementById('select-bingo'),
       diceHint: document.getElementById('dice-hint'),
       inputCount: document.getElementById('input-count'),
       btnDiceMinus: document.getElementById('btn-dice-minus'),
@@ -2175,7 +2256,7 @@
     // The format settings are captured with each result (a "ctx"), so a stored
     // shuffle still reads correctly after you switch presets.
     function getFormatCtx() {
-      return { format: state.format, deck: state.cardDeck, jokers: deckJokers(state.cardDeck, state.jokers), wheel: state.wheel };
+      return { format: state.format, deck: state.cardDeck, jokers: deckJokers(state.cardDeck, state.jokers), wheel: state.wheel, bingo: state.bingo, faces: state.format === 'custom' ? state.faces : null };
     }
 
     // Plain text: copy lists and the like. (Always call as formatValue(n, ctx)
@@ -2187,6 +2268,12 @@
       }
       if (c.format === 'roulette') {
         return n === 37 ? '00' : String(n);
+      }
+      if (c.format === 'bingo') {
+        return c.bingo === '90' ? String(n) : `${BINGO_LETTERS[Math.floor((n - 1) / 15)]} ${n}`;
+      }
+      if (c.format === 'custom' && c.faces && c.faces[n - 1] !== undefined) {
+        return c.faces[n - 1];
       }
       if (c.format === 'coin' && (n === 0 || n === 1)) {
         return n === 0 ? 'Heads' : 'Tails';
@@ -2202,7 +2289,12 @@
     }
 
     // Short HTML for chips and history: cards get a colored suit symbol
+    function escapeHtml(t) {
+      return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
     function formatHtml(n, c = getFormatCtx()) {
+      if (c.format === 'custom' || c.format === 'bingo') return escapeHtml(formatValue(n, c));
       if (c.format === 'roulette') return formatValue(n, c) + pocketIcon(n, '1em');
       if (c.format === 'cards') {
         const card = cardInfo(n, c);
@@ -2258,7 +2350,11 @@
           el.inputHigh.value = p.high;
           if (p.format === 'cards') syncCardRange();
           if (p.format === 'roulette') syncRouletteRange();
+          if (p.format === 'bingo') syncBingoRange();
+          if (p.format === 'custom') { syncCustomRange(); if (state.faces.length < 2) openFacesModal(); }
           resetDeck();
+          // Bingo balls are drawn without repeats, so Deck is the natural mode
+          if (p.format === 'bingo') document.querySelector('.seg-btn[data-mode="deck"]').click();
           updateUI();
         });
         el.presetsBar.appendChild(btn);
@@ -2296,7 +2392,7 @@
     // Dice are only added up in Single mode with a numeric range. The count is
     // also capped so the total always stays an exact integer.
     function diceApply() {
-      return state.mode === 'single' && (state.format === 'num' || state.format === 'coin');
+      return state.mode === 'single' && (state.format === 'num' || state.format === 'coin' || state.format === 'custom');
     }
 
     // ---- Loaded odds ----
@@ -2304,7 +2400,7 @@
 
     function loadedKey() {
       const { min, max } = getNormalizedRange();
-      return `${state.format}:${min}:${max}`;
+      return `${state.format}:${min}:${max}${state.format === 'custom' ? ':' + state.faces.join('|') : ''}`;
     }
 
     function loadedActive() {
@@ -2313,6 +2409,7 @@
 
     function outcomeLabel(i) {
       if (state.format === 'coin') return i === 0 ? 'Heads' : 'Tails';
+      if (state.format === 'custom') return state.faces[i] !== undefined ? state.faces[i] : String(i + 1);
       return String(getNormalizedRange().min + i);
     }
 
@@ -2395,9 +2492,10 @@
       const { min, max } = getNormalizedRange();
       const n = max - min + 1;
       const isCoin = state.format === 'coin';
+      const isCustom = state.format === 'custom';
       el.loadedTitle.textContent = isCoin ? 'Loaded coin' : 'Loaded dice';
-      el.loadedInfo.textContent = isCoin
-        ? 'Probability of each side. Decimals, fractions such as 1/3, or percentages. The total must be 1 (or 100%).'
+      el.loadedInfo.textContent = (isCoin || isCustom)
+        ? 'Probability of each face. Decimals, fractions such as 1/3, or percentages. The total must be 1 (or 100%).'
         : `Probability of each value, from ${min.toLocaleString()} to ${max.toLocaleString()}. Decimals, fractions such as 1/3, or percentages. The total must be 1 (or 100%).`;
       const sameRange = state.loadedKey === loadedKey();
       buildLoadedBoxes(n, sameRange && state.loadedVals ? state.loadedVals : fairValues(n));
@@ -2441,6 +2539,58 @@
       el.inputHigh.value = deckSize(getFormatCtx());
     }
 
+    // Custom faces: the range is 1..number of faces
+    const MAX_FACES = 100;
+    const MAX_FACE_CHARS = 40;
+
+    function syncCustomRange() {
+      el.inputLow.value = 1;
+      el.inputHigh.value = Math.max(2, state.faces.length);
+    }
+
+    function parseFaces(text) {
+      return text.split(/\r?\n/)
+        .map(t => Array.from(t.trim()).slice(0, MAX_FACE_CHARS).join(''))
+        .filter(t => t !== '');
+    }
+
+    function checkFacesInput() {
+      const list = parseFaces(el.facesText.value);
+      let msg, ok = false;
+      if (list.length < 2) {
+        msg = 'Add at least 2 faces, one per line.';
+      } else if (list.length > MAX_FACES) {
+        msg = `At most ${MAX_FACES} faces; you have ${list.length}.`;
+      } else {
+        ok = true;
+        const repeated = new Set(list).size < list.length;
+        msg = `✓ ${list.length} faces.${repeated ? ' Repeated names are more likely.' : ''}`;
+      }
+      el.facesStatus.textContent = msg;
+      el.facesStatus.className = 'loaded-status ' + (ok ? 'ok' : 'bad');
+      el.btnFacesApply.disabled = !ok;
+      return ok ? list : null;
+    }
+
+    function openFacesModal() {
+      el.facesText.value = state.faces.join('\n');
+      checkFacesInput();
+      el.facesModal.classList.add('open');
+      el.facesText.focus();
+    }
+
+    function applyFaces() {
+      const list = checkFacesInput();
+      if (!list) return;
+      state.faces = list;
+      savePref('simple-dice-faces', JSON.stringify(list));
+      el.facesModal.classList.remove('open');
+      syncCustomRange();
+      resetDeck();
+      el.resultSubtext.textContent = '';
+      updateUI();
+    }
+
     // Roulette: 0..36, with 37 standing for "00" on the American wheel
     const RED_POCKETS = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
     const POCKET_COLORS = { Red: '#e5243b', Black: '#14172b', Green: '#13a05b' };
@@ -2458,6 +2608,20 @@
       if (n === 0) return 'Green · Zero';
       if (n === 37) return 'Green · Double zero';
       return `${pocketColorName(n)} · ${n % 2 ? 'Odd' : 'Even'} · ${n <= 18 ? 'Low (1–18)' : 'High (19–36)'}`;
+    }
+
+    // Bingo: 75 balls (B I N G O columns of 15) or 90 balls
+    const BINGO_LETTERS = ['B', 'I', 'N', 'G', 'O'];
+
+    function syncBingoRange() {
+      el.inputLow.value = 1;
+      el.inputHigh.value = state.bingo === '90' ? 90 : 75;
+    }
+
+    function bingoDetails(n, c) {
+      if (c.bingo === '90') return `Ball ${n} of 90`;
+      const col = Math.floor((n - 1) / 15);
+      return `${BINGO_LETTERS[col]} column · ${col * 15 + 1}–${col * 15 + 15}`;
     }
 
     function syncRouletteRange() {
@@ -2492,6 +2656,12 @@
         el.rangeBadge.textContent = 'Hex (0 – F)';
       } else if (state.format === 'coin') {
         el.rangeBadge.textContent = count > 1 ? `${count}×Coin (0 – ${count} tails)` : 'Coin (Heads / Tails)';
+      } else if (state.format === 'custom') {
+        const n = state.faces.length;
+        el.rangeBadge.textContent = n < 2 ? 'Custom (add faces)'
+          : (count > 1 ? `${count} dice · custom (${n} faces)` : `Custom (${n} faces)`);
+      } else if (state.format === 'bingo') {
+        el.rangeBadge.textContent = state.bingo === '90' ? 'Bingo · 90-ball (British)' : 'Bingo · 75-ball (American)';
       } else if (state.format === 'roulette') {
         el.rangeBadge.textContent = state.wheel === 'us' ? 'American roulette (0, 00, 1 – 36)' : 'European roulette (0 – 36)';
       } else if (state.format === 'cards') {
@@ -2516,11 +2686,14 @@
       // Cards and roulette swap the dice row for their own picker
       const isCards = state.format === 'cards';
       const isRoulette = state.format === 'roulette';
-      el.diceRow.style.display = (isCards || isRoulette) ? 'none' : 'flex';
-      el.deckRow.style.display = (isCards || isRoulette) ? 'flex' : 'none';
+      const isBingo = state.format === 'bingo';
+      el.diceRow.style.display = (isCards || isRoulette || isBingo) ? 'none' : 'flex';
+      el.deckRow.style.display = (isCards || isRoulette || isBingo) ? 'flex' : 'none';
       el.selectDeck.style.display = isCards ? '' : 'none';
       el.btnJokers.style.display = isCards ? '' : 'none';
       el.selectWheel.style.display = isRoulette ? '' : 'none';
+      el.selectBingo.style.display = isBingo ? '' : 'none';
+      el.selectBingo.value = state.bingo;
       el.selectDeck.value = state.cardDeck;
       el.selectWheel.value = state.wheel;
       const fixedJokers = CARD_DECKS[state.cardDeck].fixedJokers;
@@ -2537,10 +2710,12 @@
       el.btnDicePlus.disabled = !diceActive;
       el.btnLoaded.disabled = !diceActive;
       el.btnLoaded.setAttribute('aria-pressed', loadedActive() ? 'true' : 'false');
-      el.diceLabel.textContent = state.format === 'coin' ? 'Coins to add up' : 'Dice to add up';
+      el.btnFaces.style.display = state.format === 'custom' ? '' : 'none';
+      el.diceLabel.textContent = state.format === 'coin' ? 'Coins to add up'
+        : (state.format === 'custom' ? 'Dice to roll' : 'Dice to add up');
       el.diceHint.textContent = !diceActive
         ? (state.mode !== 'single' ? 'Single mode only' : 'Numbers and coins only')
-        : (state.format === 'coin' ? 'Heads = 0, Tails = 1' : '');
+        : (state.format === 'coin' ? 'Heads = 0, Tails = 1' : (state.format === 'custom' ? 'Results are listed' : ''));
 
       el.deckControls.style.display = state.mode === 'deck' ? 'inline-flex' : 'none';
       el.singleDisplay.style.display = state.mode === 'shuffle' ? 'none' : 'flex';
@@ -2616,9 +2791,30 @@
        7. ROLL / SHUFFLE / DECK EXECUTION
        ========================================================================= */
     // Text in the big display. Court-card names are too wide for the huge digits.
-    function setBigText(text, c) {
+    function setBigText(text, c, roll) {
       el.bigNumber.textContent = text;
-      el.bigNumber.classList.toggle('wordy', !!c && c.format === 'cards' && text.length > 2);
+      let wordy = !!c && c.format === 'cards' && text.length > 2;
+      let long = false;
+      if (c && c.format === 'custom' && c.faces) {
+        // Size by the longest possible text, so it doesn't change while rolling
+        const longest = Math.max(1, ...c.faces.map(f => Array.from(f).length));
+        const dice = roll && roll.dice ? roll.dice.length : 1;
+        const per = dice > 4 ? 8 : longest * dice + 2 * (dice - 1);
+        wordy = per > 2 && per <= 8;
+        long = per > 8;
+      }
+      el.bigNumber.classList.toggle('wordy', wordy);
+      el.bigNumber.classList.toggle('long', long);
+    }
+
+    // What the big display shows for a roll (several custom dice are listed)
+    function rollBig(roll, c) {
+      if (c.format === 'custom' && roll.dice) {
+        return roll.dice.length <= 4
+          ? roll.dice.map(v => formatValue(v, c)).join(', ')
+          : `${roll.dice.length} dice`;
+      }
+      return bigText(roll.value, c);
     }
 
     function dieLabel(min, max) {
@@ -2648,6 +2844,27 @@
         return `${seq}${heads} ${heads === 1 ? 'head' : 'heads'}, ${tails} ${tails === 1 ? 'tail' : 'tails'}${seeded}`;
       }
       if (c.format === 'roulette') return pocketDetails(roll.value);
+      if (c.format === 'bingo') {
+        const parts = c.bingo === '90' ? [] : [bingoDetails(roll.value, c)];
+        if (state.mode === 'deck') parts.push(`Ball ${state.deckIndex} of ${state.deck.length}`);
+        else if (c.bingo === '90') parts.push(`Ball ${roll.value} of 90`);
+        if (roll.deckComplete) parts.push('🎉 All balls drawn!');
+        return parts.join(' · ');
+      }
+      if (c.format === 'custom') {
+        const n = c.faces.length;
+        const parts = [];
+        if (roll.dice) {
+          if (roll.dice.length > 4 && roll.dice.length <= 12) parts.push(roll.dice.map(v => formatValue(v, c)).join(' · '));
+        } else if (state.mode === 'deck') {
+          parts.push(`${state.deckIndex} of ${state.deck.length}`);
+        } else {
+          parts.push(`Face ${roll.value} of ${n}`);
+        }
+        if (roll.deckComplete) parts.push('🎉 Deck complete!');
+        if (CryptoEngine.isSeeded() && state.mode === 'single') parts.push(`Seeded Draw #${CryptoEngine.getDrawIndex()}`);
+        return parts.join(' · ');
+      }
       if (c.format === 'cards') {
         const card = cardInfo(roll.value, c);
         let text = card ? cardName(card) : '';
@@ -2680,6 +2897,11 @@
           : `${roll.dice.length}×${dieLabel(roll.dieMin, roll.dieMax)}`;
         return { html: `${roll.value} (${detail})` };
       }
+      if (c.format === 'custom' && roll.dice) {
+        return { html: roll.dice.length <= 6
+          ? roll.dice.map(v => formatHtml(v, c)).join(' · ')
+          : `${roll.dice.length} custom dice` };
+      }
       return { html: formatHtml(roll.value, c) };
     }
 
@@ -2688,7 +2910,7 @@
     function displayLandedValue(roll) {
       const c = roll.ctx;
       el.bigNumber.classList.remove('rolling');
-      setBigText(bigText(roll.value, c), c);
+      setBigText(rollBig(roll, c), c, roll);
       el.bigNumber.classList.remove('pop');
       void el.bigNumber.offsetWidth;
       el.bigNumber.classList.add('pop');
@@ -2703,7 +2925,7 @@
 
       el.resultSubtext.textContent = rollSubtext(roll, c);
 
-      const isMaxRoll = c.format !== 'cards' && c.format !== 'roulette' && roll.max > roll.min && roll.value === roll.max && roll.max >= 6;
+      const isMaxRoll = c.format !== 'cards' && c.format !== 'roulette' && c.format !== 'custom' && roll.max > roll.min && roll.value === roll.max && roll.max >= 6;
       const celebrate = isMaxRoll || roll.deckComplete;
 
       if (state.animated) {
@@ -2738,7 +2960,7 @@
           const dice = roll.dice.map(() => rnd(roll.dieMin, roll.dieMax));
           const value = roll.coins
             ? dice.reduce((a, v) => a + (v === 1 ? 1 : 0), 0)
-            : dice.reduce((a, v) => a + v, 0);
+            : (roll.custom ? dice[0] : dice.reduce((a, v) => a + v, 0));
           return { ...roll, value, dice };
         }
         return { ...roll, value: rnd(roll.min, roll.max), dice: null };
@@ -2753,7 +2975,7 @@
         }
         const shown = fakeRoll();
         const fake = shown.value;
-        setBigText(bigText(fake, c), c);
+        setBigText(rollBig(shown, c), c, shown);
         if (keepVisual) el.d6PipsWrap.innerHTML = rollVisual(shown, c);
         SoundFX.playTick(0.85 + (currentStep / steps) * 0.45);
         const delay = 22 + Math.pow(currentStep, 1.55) * 2.1;
@@ -2775,6 +2997,11 @@
         CryptoEngine.addEntropy(performance.now(), min, max);
       }
 
+      if (state.format === 'custom' && state.faces.length < 2) {
+        openFacesModal();
+        return;
+      }
+
       if (state.mode === 'single') {
         state.isRolling = true;
         const count = getDiceCount(min, max);
@@ -2787,6 +3014,16 @@
           runRollAnimation({
             value: tails, min: 0, max: count, dice, coins: true,
             dieMin: min, dieMax: max, deckComplete: false, ctx: { format: 'num' }
+          });
+        } else if (state.format === 'custom') {
+          if (state.faces.length < 2) {
+            state.isRolling = false;
+            openFacesModal();
+            return;
+          }
+          runRollAnimation({
+            value: dice[0], min, max, dice: count > 1 ? dice : null, custom: true,
+            dieMin: min, dieMax: max, deckComplete: false, ctx: getFormatCtx()
           });
         } else {
           const total = dice.reduce((sum, v) => sum + v, 0);
@@ -2877,6 +3114,7 @@
       el.helpModal.classList.remove('open');
       el.shuffleModal.classList.remove('open');
       el.loadedModal.classList.remove('open');
+      el.facesModal.classList.remove('open');
     }
 
     function copyText(text) {
@@ -2923,7 +3161,8 @@
         tag === 'BUTTON' || tag === 'A' ||
         el.helpModal.classList.contains('open') ||
         el.shuffleModal.classList.contains('open') ||
-        el.loadedModal.classList.contains('open');
+        el.loadedModal.classList.contains('open') ||
+        el.facesModal.classList.contains('open');
     }
 
     window.addEventListener('keydown', (e) => {
@@ -3031,7 +3270,11 @@
       });
     });
 
-    [el.helpModal, el.shuffleModal, el.loadedModal].forEach(modal => {
+    el.btnFaces.addEventListener('click', openFacesModal);
+    el.facesText.addEventListener('input', checkFacesInput);
+    el.btnFacesApply.addEventListener('click', applyFaces);
+
+    [el.helpModal, el.shuffleModal, el.loadedModal, el.facesModal].forEach(modal => {
       modal.addEventListener('click', (e) => {
         if (e.target === modal) modal.classList.remove('open');
       });
@@ -3079,6 +3322,15 @@
       state.jokers = state.jokers ? 0 : 2;
       savePref('simple-dice-jokers', String(state.jokers));
       afterDeckChange();
+    });
+
+    el.selectBingo.addEventListener('change', () => {
+      state.bingo = el.selectBingo.value === '90' ? '90' : '75';
+      savePref('simple-dice-bingo', state.bingo);
+      syncBingoRange();
+      resetDeck();
+      el.resultSubtext.textContent = '';
+      updateUI();
     });
 
     el.selectWheel.addEventListener('change', () => {
@@ -3239,6 +3491,13 @@
     if (DECK_ORDER.includes(savedDeck)) state.cardDeck = savedDeck;
     state.jokers = savedJokers === '2' ? 2 : 0;
     try { if (localStorage.getItem('simple-dice-wheel') === 'us') state.wheel = 'us'; } catch (_) {}
+    try { if (localStorage.getItem('simple-dice-bingo') === '90') state.bingo = '90'; } catch (_) {}
+    try {
+      const saved = JSON.parse(localStorage.getItem('simple-dice-faces') || '[]');
+      if (Array.isArray(saved)) {
+        state.faces = saved.filter(t => typeof t === 'string').slice(0, MAX_FACES);
+      }
+    } catch (_) {}
 
     renderPresets();
     updateUI();

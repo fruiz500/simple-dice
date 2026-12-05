@@ -8,6 +8,8 @@ libraries, works offline, and can be installed to the Home Screen.
 
 - **Single**: roll one value at a time from any range, or roll several dice (or coins) and add them up (1–100). With coins, Heads = 0 and Tails = 1, so the total is the number of tails.
 - **Shuffle All**: put the whole range in random order, with a Copy List button.
+- **Custom dice**: type your own faces, one per line (2 to 100, emoji work). Works in Single (several dice are listed), Deck and Shuffle All, and with loaded odds. Your list is remembered.
+- **Bingo**: a 75-ball (American, B I N G O) or 90-ball (British) setup. Starts in Deck mode, so each ball comes up once.
 - **Loaded odds**: for numeric ranges and coins in Single mode (up to 100 outcomes), type one probability per outcome in its own box (decimals, fractions like 1/3, or percentages). The total must be 1 or 100%.
 - **Deck**: draw values one by one without repeats until the range is used up.
 - **Presets**: Coin, d4, d6, d8, d10, d12, d20, d100, Hex (0–F), A–Z, and **Cards** with a deck list: Standard 52, Spanish 40 and 48 (Oros, Copas, Espadas, Bastos), Italian 40 (Denari, Coppe, Spade, Bastoni), Piquet/Skat 32, Jass/Durak 36, Euchre 24, Pinochle 48, Canasta 108 (4 jokers included) and Blackjack shoes of 2, 6 or 8 decks, optionally with 2 jokers where it makes sense. **Roulette** has a European (0–36) or American (0, 00, 1–36) wheel, showing each pocket's color, odd/even and low/high. The deck choice is remembered. To add a deck, add an entry to `CARD_DECKS` (and its key to `DECK_GROUPS`) in `index.html`.
@@ -39,8 +41,8 @@ libraries, works offline, and can be installed to the Home Screen.
 
 Change the version in **both** places, then upload:
 
-- `sw.js`: `const CACHE_NAME = 'simple-dice-v1.12';`
-- `index.html`: the `Simple Dice v1.12` line in the Help footer.
+- `sw.js`: `const CACHE_NAME = 'simple-dice-v1.16';`
+- `index.html`: the `Simple Dice v1.16` line in the Help footer.
 
 Installed copies download the new files in the background and show them on the next launch.
 
@@ -50,7 +52,7 @@ Installed copies download the new files in the background and show them on the n
 cd simple-dice
 git init
 git add .
-git commit -m "Simple Dice 1.12"
+git commit -m "Simple Dice 1.16"
 git branch -M main
 git remote add origin https://github.com/<your-account>/simple-dice.git
 git push -u origin main

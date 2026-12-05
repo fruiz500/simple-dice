@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Francisco Ruiz
 
 // Bump this whenever any file changes, so installed copies pick up the update.
-const CACHE_NAME = 'simple-dice-v1.12';
+const CACHE_NAME = 'simple-dice-v1.16';
 const ASSETS = [
   './',
   './index.html',
